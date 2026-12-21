@@ -1,7 +1,7 @@
 /* Histograma de los últimos 20 días en los aforos (datos/caudales.json, que arma scripts/6_caudales.py) */
 "use strict";
 let AFOROS = null;
-const cargarAforos = () => fetch("datos/caudales.json?v=9").then(r => r.json()).then(j => { AFOROS = j; }).catch(() => {});
+const cargarAforos = () => fetch("datos/caudales.json?v=10").then(r => r.json()).then(j => { AFOROS = j; }).catch(() => {});
 const esAforo = nom => !!(AFOROS && AFOROS.aforos[nom]);
 function graficoAforo(nom) {
   if (!esAforo(nom)) return "";
@@ -25,7 +25,7 @@ function graficoAforo(nom) {
     }
     g = `<svg class="aforo" viewBox="0 0 ${W} ${H}" role="img" aria-label="${A.titulo} en los últimos 20 días, en m³/s"><line x1="0" x2="${W}" y1="${b}" y2="${b}" stroke="#a9b6ca" stroke-opacity=".5"/>${g}</svg>
       <div class="aforo-dato">Pasá el mouse o tocá una barra para ver el dato.</div>`;
-    if (hayNo) g += `<div class="aforo-ley"><span><i style="background:#3d94dc"></i>Oficial</span><span><i style="background:#d98200"></i>No oficial</span></div>`;
+    if (hayNo) g += `<div class="aforo-ley"><span><i style="background:#3d94dc"></i>Oficial</span><span><i style="background:#d98200"></i>No oficial o estimado</span></div>`;
   }
   const f = A.fuentes.length ? ` Fuente: ${A.fuentes.map(([t, u]) => `<a href="${u}" target="_blank" rel="noopener">${t}</a>`).join(" · ")}.` : "";
   return `<h5>${A.titulo} · últimos 20 días (m³/s)</h5>${g}<p class="nota">${A.nota}${f}</p>`;

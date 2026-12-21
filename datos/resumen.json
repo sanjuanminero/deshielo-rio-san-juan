@@ -3446,6 +3446,98 @@
 3.419,
 1.0
 ]
+},
+"20261217": {
+"Blanco: Sombreros": [
+0.0,
+0.0
+],
+"Blanco: cañadón (camino a El Pachón)": [
+2.043,
+0.287
+],
+"Los Patos alto": [
+0.678,
+0.566
+],
+"Junta – Las Juntas": [
+1.718,
+0.793
+],
+"Las Juntas – Villa Pituil": [
+1.254,
+0.318
+],
+"Villa Pituil – Barreal": [
+0.959,
+0.265
+],
+"Barreal – Sorocayense": [
+0.0,
+0.0
+],
+"Sorocayense – Tamberías": [
+0.044,
+0.095
+],
+"Tamberías – Pioneros – Colón": [
+2.964,
+0.827
+],
+"La Isla – Calingasta": [
+4.326,
+1.0
+],
+"Calingasta – La Junta": [
+3.845,
+1.0
+]
+},
+"20261220": {
+"Blanco: Sombreros": [
+0.0,
+0.0
+],
+"Blanco: cañadón (camino a El Pachón)": [
+0.0,
+0.0
+],
+"Los Patos alto": [
+0.0,
+0.0
+],
+"Junta – Las Juntas": [
+0.0,
+0.001
+],
+"Las Juntas – Villa Pituil": [
+5.595,
+0.912
+],
+"Villa Pituil – Barreal": [
+0.116,
+0.262
+],
+"Barreal – Sorocayense": [
+0.0,
+0.0
+],
+"Sorocayense – Tamberías": [
+0.0,
+0.0
+],
+"Tamberías – Pioneros – Colón": [
+0.0,
+0.0
+],
+"La Isla – Calingasta": [
+0.0,
+0.0
+],
+"Calingasta – La Junta": [
+0.0,
+0.0
+]
 }
 },
 "observaciones": {
@@ -3773,6 +3865,28 @@ null
 [
 "tamberias_costanera",
 324
+],
+[
+"rp400",
+0
+]
+],
+"20261217": [
+[
+"barreal_san_martin",
+"nube"
+],
+[
+"barreal_matadero",
+"nube"
+],
+[
+"pioneros",
+"nube"
+],
+[
+"tamberias_costanera",
+114
 ],
 [
 "rp400",
@@ -4177,6 +4291,99 @@ null
 [
 "RP402",
 140
+]
+]
+},
+"20261217": {
+"vias_agua": 24,
+"pachon_tramos": 1,
+"pachon_km": 0.3,
+"edificios": 22,
+"focos_ha": 161.0,
+"pueblos": [
+{
+"pueblo": "Las Juntas",
+"antes_m": 80.62257748298549,
+"despues_m": 0.0
+},
+{
+"pueblo": "Las Hornillas",
+"antes_m": 2687.322087134328,
+"despues_m": 2408.318915758459
+},
+{
+"pueblo": "Villa Pituil",
+"antes_m": 2729.0474528670256,
+"despues_m": 1848.0530295421722
+},
+{
+"pueblo": "Barreal",
+"antes_m": 4531.136722722014,
+"despues_m": 2468.9471440271864
+},
+{
+"pueblo": "Sorocayense",
+"antes_m": 3050.26228380446,
+"despues_m": null
+},
+{
+"pueblo": "Hilario",
+"antes_m": 2098.8806540630176,
+"despues_m": 822.1921916437786
+},
+{
+"pueblo": "Tamberías",
+"antes_m": 1313.8112497615477,
+"despues_m": 640.7807737440318
+},
+{
+"pueblo": "Colón",
+"antes_m": 601.664358259653,
+"despues_m": 230.0
+},
+{
+"pueblo": "La Isla",
+"antes_m": 1310.2671483327358,
+"despues_m": 857.5546629807338
+},
+{
+"pueblo": "Calingasta",
+"antes_m": 509.9019513592785,
+"despues_m": 368.9173349139343
+}
+],
+"vias": [
+[
+"Maipú",
+450
+],
+[
+"Ruta Provincial 400",
+285
+],
+[
+"unclassified",
+270
+],
+[
+"Ruta Provincial 400",
+265
+],
+[
+"RP402",
+230
+],
+[
+"Avenida Argentina",
+175
+],
+[
+"RP402",
+125
+],
+[
+"Ruta Nacional 149",
+120
 ]
 ]
 }
@@ -9321,6 +9528,678 @@ null
 "csi": 0.45910884036164185,
 "sat_dentro_mod_tol": 0.9295244012465836,
 "mod_con_sat_tol": 0.6810253239153712
+}
+]
+},
+"20261217": {
+"q125_v5": [
+{
+"tramo": "Blanco: Sombreros",
+"sat_km2": 0.0,
+"mod_km2": 0.0,
+"ambos_km2": 0.0,
+"solo_sat_km2": 0.0,
+"solo_mod_km2": 0.0,
+"csi": 0.0,
+"sat_dentro_mod_tol": 0.0,
+"mod_con_sat_tol": 0.0
+},
+{
+"tramo": "Blanco: cañadón (camino a El Pachón)",
+"sat_km2": 2.0434,
+"mod_km2": 1.5130000000000001,
+"ambos_km2": 1.3192000000000002,
+"solo_sat_km2": 0.7242000000000001,
+"solo_mod_km2": 0.1938,
+"csi": 0.5896656534954408,
+"sat_dentro_mod_tol": 0.7957326025252031,
+"mod_con_sat_tol": 0.9824190350297423
+},
+{
+"tramo": "Los Patos alto",
+"sat_km2": 0.6782,
+"mod_km2": 1.1625,
+"ambos_km2": 0.4995,
+"solo_sat_km2": 0.1787,
+"solo_mod_km2": 0.663,
+"csi": 0.37242767670742616,
+"sat_dentro_mod_tol": 0.8404600412857565,
+"mod_con_sat_tol": 0.7258494623655914
+},
+{
+"tramo": "Junta – Las Juntas",
+"sat_km2": 1.7181000000000002,
+"mod_km2": 1.345,
+"ambos_km2": 1.0865,
+"solo_sat_km2": 0.6316,
+"solo_mod_km2": 0.2585,
+"csi": 0.5496812708691693,
+"sat_dentro_mod_tol": 0.7451836330830569,
+"mod_con_sat_tol": 0.9369516728624535
+},
+{
+"tramo": "Las Juntas – Villa Pituil",
+"sat_km2": 1.2538,
+"mod_km2": 0.5163,
+"ambos_km2": 0.47290000000000004,
+"solo_sat_km2": 0.7809,
+"solo_mod_km2": 0.0434,
+"csi": 0.36455442491520196,
+"sat_dentro_mod_tol": 0.582309778274047,
+"mod_con_sat_tol": 0.9785008715862871
+},
+{
+"tramo": "Villa Pituil – Barreal",
+"sat_km2": 0.9588000000000001,
+"mod_km2": 0.7313000000000001,
+"ambos_km2": 0.5625,
+"solo_sat_km2": 0.39630000000000004,
+"solo_mod_km2": 0.1688,
+"csi": 0.49884710890386663,
+"sat_dentro_mod_tol": 0.7923445974134334,
+"mod_con_sat_tol": 0.8646246410501846
+},
+{
+"tramo": "Barreal – Sorocayense",
+"sat_km2": 0.0,
+"mod_km2": 0.0,
+"ambos_km2": 0.0,
+"solo_sat_km2": 0.0,
+"solo_mod_km2": 0.0,
+"csi": 0.0,
+"sat_dentro_mod_tol": 0.0,
+"mod_con_sat_tol": 0.0
+},
+{
+"tramo": "Sorocayense – Tamberías",
+"sat_km2": 0.0442,
+"mod_km2": 0.0233,
+"ambos_km2": 0.018600000000000002,
+"solo_sat_km2": 0.0256,
+"solo_mod_km2": 0.0047,
+"csi": 0.3803680981595092,
+"sat_dentro_mod_tol": 0.5113122171945701,
+"mod_con_sat_tol": 0.9699570815450643
+},
+{
+"tramo": "Tamberías – Pioneros – Colón",
+"sat_km2": 2.9644,
+"mod_km2": 2.2385,
+"ambos_km2": 1.8961000000000001,
+"solo_sat_km2": 1.0683,
+"solo_mod_km2": 0.34240000000000004,
+"csi": 0.5733942179750816,
+"sat_dentro_mod_tol": 0.8474902172446364,
+"mod_con_sat_tol": 0.966718784900603
+},
+{
+"tramo": "La Isla – Calingasta",
+"sat_km2": 4.3260000000000005,
+"mod_km2": 3.4843,
+"ambos_km2": 2.5114,
+"solo_sat_km2": 1.8146,
+"solo_mod_km2": 0.9729000000000001,
+"csi": 0.473947423050067,
+"sat_dentro_mod_tol": 0.7179149329634766,
+"mod_con_sat_tol": 0.8701317337772293
+},
+{
+"tramo": "Calingasta – La Junta",
+"sat_km2": 3.8448,
+"mod_km2": 3.6127000000000002,
+"ambos_km2": 2.8176,
+"solo_sat_km2": 1.0272000000000001,
+"solo_mod_km2": 0.7951,
+"csi": 0.6072544666910925,
+"sat_dentro_mod_tol": 0.8156731169371619,
+"mod_con_sat_tol": 0.9021507459794613
+},
+{
+"tramo": "TOTAL",
+"sat_km2": 17.8317,
+"mod_km2": 14.626900000000001,
+"ambos_km2": 11.1843,
+"solo_sat_km2": 6.6474,
+"solo_mod_km2": 3.4426,
+"csi": 0.5257188250612241,
+"sat_dentro_mod_tol": 0.7706948860736778,
+"mod_con_sat_tol": 0.9028228811299729
+}
+],
+"v5_n035": [
+{
+"tramo": "Blanco: Sombreros",
+"sat_km2": 0.0,
+"mod_km2": 0.0,
+"ambos_km2": 0.0,
+"solo_sat_km2": 0.0,
+"solo_mod_km2": 0.0,
+"csi": 0.0,
+"sat_dentro_mod_tol": 0.0,
+"mod_con_sat_tol": 0.0
+},
+{
+"tramo": "Blanco: cañadón (camino a El Pachón)",
+"sat_km2": 2.0434,
+"mod_km2": 1.5588000000000002,
+"ambos_km2": 1.3556000000000001,
+"solo_sat_km2": 0.6878000000000001,
+"solo_mod_km2": 0.20320000000000002,
+"csi": 0.6034006943826227,
+"sat_dentro_mod_tol": 0.8019966722129783,
+"mod_con_sat_tol": 0.9812676417757249
+},
+{
+"tramo": "Los Patos alto",
+"sat_km2": 0.6782,
+"mod_km2": 1.1622000000000001,
+"ambos_km2": 0.4988,
+"solo_sat_km2": 0.1794,
+"solo_mod_km2": 0.6634,
+"csi": 0.3717948717948718,
+"sat_dentro_mod_tol": 0.8395753465054556,
+"mod_con_sat_tol": 0.726294957838582
+},
+{
+"tramo": "Junta – Las Juntas",
+"sat_km2": 1.7181000000000002,
+"mod_km2": 1.4488,
+"ambos_km2": 1.1343,
+"solo_sat_km2": 0.5838,
+"solo_mod_km2": 0.3145,
+"csi": 0.5580537242940077,
+"sat_dentro_mod_tol": 0.7554275071299692,
+"mod_con_sat_tol": 0.926974047487576
+},
+{
+"tramo": "Las Juntas – Villa Pituil",
+"sat_km2": 1.2538,
+"mod_km2": 0.5552,
+"ambos_km2": 0.5029,
+"solo_sat_km2": 0.7509,
+"solo_mod_km2": 0.0523,
+"csi": 0.3850394303652094,
+"sat_dentro_mod_tol": 0.6079917052161429,
+"mod_con_sat_tol": 0.9728025936599424
+},
+{
+"tramo": "Villa Pituil – Barreal",
+"sat_km2": 0.9588000000000001,
+"mod_km2": 0.7838,
+"ambos_km2": 0.5978,
+"solo_sat_km2": 0.36100000000000004,
+"solo_mod_km2": 0.186,
+"csi": 0.5221872816212438,
+"sat_dentro_mod_tol": 0.8109094701710472,
+"mod_con_sat_tol": 0.864378668027558
+},
+{
+"tramo": "Barreal – Sorocayense",
+"sat_km2": 0.0,
+"mod_km2": 0.0,
+"ambos_km2": 0.0,
+"solo_sat_km2": 0.0,
+"solo_mod_km2": 0.0,
+"csi": 0.0,
+"sat_dentro_mod_tol": 0.0,
+"mod_con_sat_tol": 0.0
+},
+{
+"tramo": "Sorocayense – Tamberías",
+"sat_km2": 0.0442,
+"mod_km2": 0.0244,
+"ambos_km2": 0.0195,
+"solo_sat_km2": 0.0247,
+"solo_mod_km2": 0.0049,
+"csi": 0.3971486761710794,
+"sat_dentro_mod_tol": 0.5180995475113123,
+"mod_con_sat_tol": 0.9713114754098361
+},
+{
+"tramo": "Tamberías – Pioneros – Colón",
+"sat_km2": 2.9644,
+"mod_km2": 2.4303,
+"ambos_km2": 2.0261,
+"solo_sat_km2": 0.9383,
+"solo_mod_km2": 0.4042,
+"csi": 0.601466484593006,
+"sat_dentro_mod_tol": 0.8820334637700715,
+"mod_con_sat_tol": 0.9621034440192568
+},
+{
+"tramo": "La Isla – Calingasta",
+"sat_km2": 4.3260000000000005,
+"mod_km2": 3.8724000000000003,
+"ambos_km2": 2.7216,
+"solo_sat_km2": 1.6044,
+"solo_mod_km2": 1.1508,
+"csi": 0.49693251533742333,
+"sat_dentro_mod_tol": 0.7907304669440591,
+"mod_con_sat_tol": 0.8512292118582792
+},
+{
+"tramo": "Calingasta – La Junta",
+"sat_km2": 3.8448,
+"mod_km2": 3.7066000000000003,
+"ambos_km2": 2.8774,
+"solo_sat_km2": 0.9674,
+"solo_mod_km2": 0.8292,
+"csi": 0.6156183140778776,
+"sat_dentro_mod_tol": 0.8187682064086559,
+"mod_con_sat_tol": 0.8993147358765445
+},
+{
+"tramo": "TOTAL",
+"sat_km2": 17.8317,
+"mod_km2": 15.5425,
+"ambos_km2": 11.734,
+"solo_sat_km2": 6.097700000000001,
+"solo_mod_km2": 3.8085,
+"csi": 0.5422315875084334,
+"sat_dentro_mod_tol": 0.799261988481188,
+"mod_con_sat_tol": 0.8959884188515361
+}
+],
+"q250_v5": [
+{
+"tramo": "Blanco: Sombreros",
+"sat_km2": 0.0,
+"mod_km2": 0.0,
+"ambos_km2": 0.0,
+"solo_sat_km2": 0.0,
+"solo_mod_km2": 0.0,
+"csi": 0.0,
+"sat_dentro_mod_tol": 0.0,
+"mod_con_sat_tol": 0.0
+},
+{
+"tramo": "Blanco: cañadón (camino a El Pachón)",
+"sat_km2": 2.0434,
+"mod_km2": 1.5915000000000001,
+"ambos_km2": 1.377,
+"solo_sat_km2": 0.6664,
+"solo_mod_km2": 0.21450000000000002,
+"csi": 0.6098587182780459,
+"sat_dentro_mod_tol": 0.8067436625232456,
+"mod_con_sat_tol": 0.9793276782909205
+},
+{
+"tramo": "Los Patos alto",
+"sat_km2": 0.6782,
+"mod_km2": 1.1592,
+"ambos_km2": 0.49870000000000003,
+"solo_sat_km2": 0.17950000000000002,
+"solo_mod_km2": 0.6605000000000001,
+"csi": 0.3725255845222977,
+"sat_dentro_mod_tol": 0.8392804482453553,
+"mod_con_sat_tol": 0.7281746031746031
+},
+{
+"tramo": "Junta – Las Juntas",
+"sat_km2": 1.7181000000000002,
+"mod_km2": 1.5066000000000002,
+"ambos_km2": 1.1571,
+"solo_sat_km2": 0.561,
+"solo_mod_km2": 0.34950000000000003,
+"csi": 0.5596343586767266,
+"sat_dentro_mod_tol": 0.7571736220243293,
+"mod_con_sat_tol": 0.9228063188636665
+},
+{
+"tramo": "Las Juntas – Villa Pituil",
+"sat_km2": 1.2538,
+"mod_km2": 0.5881000000000001,
+"ambos_km2": 0.5225000000000001,
+"solo_sat_km2": 0.7313000000000001,
+"solo_mod_km2": 0.0656,
+"csi": 0.3960133393966955,
+"sat_dentro_mod_tol": 0.6335938746211517,
+"mod_con_sat_tol": 0.9637816697840503
+},
+{
+"tramo": "Villa Pituil – Barreal",
+"sat_km2": 0.9588000000000001,
+"mod_km2": 0.8065,
+"ambos_km2": 0.6119,
+"solo_sat_km2": 0.34690000000000004,
+"solo_mod_km2": 0.19460000000000002,
+"csi": 0.5305184671406277,
+"sat_dentro_mod_tol": 0.8177930746766792,
+"mod_con_sat_tol": 0.8632362058276504
+},
+{
+"tramo": "Barreal – Sorocayense",
+"sat_km2": 0.0,
+"mod_km2": 0.0,
+"ambos_km2": 0.0,
+"solo_sat_km2": 0.0,
+"solo_mod_km2": 0.0,
+"csi": 0.0,
+"sat_dentro_mod_tol": 0.0,
+"mod_con_sat_tol": 0.0
+},
+{
+"tramo": "Sorocayense – Tamberías",
+"sat_km2": 0.0442,
+"mod_km2": 0.0246,
+"ambos_km2": 0.0195,
+"solo_sat_km2": 0.0247,
+"solo_mod_km2": 0.0051,
+"csi": 0.39553752535496955,
+"sat_dentro_mod_tol": 0.5180995475113123,
+"mod_con_sat_tol": 0.9715447154471545
+},
+{
+"tramo": "Tamberías – Pioneros – Colón",
+"sat_km2": 2.9644,
+"mod_km2": 2.5572,
+"ambos_km2": 2.1022000000000003,
+"solo_sat_km2": 0.8622000000000001,
+"solo_mod_km2": 0.455,
+"csi": 0.6147862198046441,
+"sat_dentro_mod_tol": 0.8964377277020645,
+"mod_con_sat_tol": 0.9564758329422807
+},
+{
+"tramo": "La Isla – Calingasta",
+"sat_km2": 4.3260000000000005,
+"mod_km2": 4.0911,
+"ambos_km2": 2.8276000000000003,
+"solo_sat_km2": 1.4984000000000002,
+"solo_mod_km2": 1.2635,
+"csi": 0.5058770909741479,
+"sat_dentro_mod_tol": 0.8225843735552474,
+"mod_con_sat_tol": 0.838185329129085
+},
+{
+"tramo": "Calingasta – La Junta",
+"sat_km2": 3.8448,
+"mod_km2": 3.7710000000000004,
+"ambos_km2": 2.9277,
+"solo_sat_km2": 0.9171,
+"solo_mod_km2": 0.8433,
+"csi": 0.6244960645037435,
+"sat_dentro_mod_tol": 0.8231117353308365,
+"mod_con_sat_tol": 0.8993900822063113
+},
+{
+"tramo": "TOTAL",
+"sat_km2": 17.8317,
+"mod_km2": 16.0958,
+"ambos_km2": 12.0442,
+"solo_sat_km2": 5.7875000000000005,
+"solo_mod_km2": 4.0516000000000005,
+"csi": 0.5503831689004858,
+"sat_dentro_mod_tol": 0.8131922362982777,
+"mod_con_sat_tol": 0.8913194746455597
+}
+],
+"q300_v5": [
+{
+"tramo": "Blanco: Sombreros",
+"sat_km2": 0.0,
+"mod_km2": 0.0,
+"ambos_km2": 0.0,
+"solo_sat_km2": 0.0,
+"solo_mod_km2": 0.0,
+"csi": 0.0,
+"sat_dentro_mod_tol": 0.0,
+"mod_con_sat_tol": 0.0
+},
+{
+"tramo": "Blanco: cañadón (camino a El Pachón)",
+"sat_km2": 2.0434,
+"mod_km2": 1.6174000000000002,
+"ambos_km2": 1.3945,
+"solo_sat_km2": 0.6489,
+"solo_mod_km2": 0.22290000000000001,
+"csi": 0.6153201253143891,
+"sat_dentro_mod_tol": 0.8102182636781834,
+"mod_con_sat_tol": 0.9784839866452331
+},
+{
+"tramo": "Los Patos alto",
+"sat_km2": 0.6782,
+"mod_km2": 1.1629,
+"ambos_km2": 0.4988,
+"solo_sat_km2": 0.1794,
+"solo_mod_km2": 0.6641,
+"csi": 0.37160098338672426,
+"sat_dentro_mod_tol": 0.8373636095547037,
+"mod_con_sat_tol": 0.7280935592054347
+},
+{
+"tramo": "Junta – Las Juntas",
+"sat_km2": 1.7181000000000002,
+"mod_km2": 1.5550000000000002,
+"ambos_km2": 1.1775,
+"solo_sat_km2": 0.5406000000000001,
+"solo_mod_km2": 0.3775,
+"csi": 0.5618915823630464,
+"sat_dentro_mod_tol": 0.7617135207496654,
+"mod_con_sat_tol": 0.9193569131832797
+},
+{
+"tramo": "Las Juntas – Villa Pituil",
+"sat_km2": 1.2538,
+"mod_km2": 0.6204000000000001,
+"ambos_km2": 0.546,
+"solo_sat_km2": 0.7078,
+"solo_mod_km2": 0.07440000000000001,
+"csi": 0.41108266827285045,
+"sat_dentro_mod_tol": 0.6569628329877173,
+"mod_con_sat_tol": 0.9617988394584139
+},
+{
+"tramo": "Villa Pituil – Barreal",
+"sat_km2": 0.9588000000000001,
+"mod_km2": 0.8266,
+"ambos_km2": 0.6266,
+"solo_sat_km2": 0.3322,
+"solo_mod_km2": 0.2,
+"csi": 0.5407317915084571,
+"sat_dentro_mod_tol": 0.8269712140175219,
+"mod_con_sat_tol": 0.8643842245342366
+},
+{
+"tramo": "Barreal – Sorocayense",
+"sat_km2": 0.0,
+"mod_km2": 0.0,
+"ambos_km2": 0.0,
+"solo_sat_km2": 0.0,
+"solo_mod_km2": 0.0,
+"csi": 0.0,
+"sat_dentro_mod_tol": 0.0,
+"mod_con_sat_tol": 0.0
+},
+{
+"tramo": "Sorocayense – Tamberías",
+"sat_km2": 0.0442,
+"mod_km2": 0.0246,
+"ambos_km2": 0.0195,
+"solo_sat_km2": 0.0247,
+"solo_mod_km2": 0.0051,
+"csi": 0.39553752535496955,
+"sat_dentro_mod_tol": 0.5180995475113123,
+"mod_con_sat_tol": 0.9715447154471545
+},
+{
+"tramo": "Tamberías – Pioneros – Colón",
+"sat_km2": 2.9644,
+"mod_km2": 2.6565000000000003,
+"ambos_km2": 2.16,
+"solo_sat_km2": 0.8044,
+"solo_mod_km2": 0.4965,
+"csi": 0.6241151145655754,
+"sat_dentro_mod_tol": 0.9050060720550533,
+"mod_con_sat_tol": 0.9507999247129681
+},
+{
+"tramo": "La Isla – Calingasta",
+"sat_km2": 4.3260000000000005,
+"mod_km2": 4.292800000000001,
+"ambos_km2": 2.9371,
+"solo_sat_km2": 1.3889,
+"solo_mod_km2": 1.3557000000000001,
+"csi": 0.5169403523593291,
+"sat_dentro_mod_tol": 0.8501618122977346,
+"mod_con_sat_tol": 0.8340244129705553
+},
+{
+"tramo": "Calingasta – La Junta",
+"sat_km2": 3.8448,
+"mod_km2": 3.8058,
+"ambos_km2": 2.9473000000000003,
+"solo_sat_km2": 0.8975000000000001,
+"solo_mod_km2": 0.8585,
+"csi": 0.6266451215104288,
+"sat_dentro_mod_tol": 0.8247503121098627,
+"mod_con_sat_tol": 0.8983656524252457
+},
+{
+"tramo": "TOTAL",
+"sat_km2": 17.8317,
+"mod_km2": 16.562,
+"ambos_km2": 12.307300000000001,
+"solo_sat_km2": 5.5244,
+"solo_mod_km2": 4.254700000000001,
+"csi": 0.5572343161402492,
+"sat_dentro_mod_tol": 0.8245596325644778,
+"mod_con_sat_tol": 0.888727206859075
+}
+],
+"q600_v5": [
+{
+"tramo": "Blanco: Sombreros",
+"sat_km2": 0.0,
+"mod_km2": 0.0,
+"ambos_km2": 0.0,
+"solo_sat_km2": 0.0,
+"solo_mod_km2": 0.0,
+"csi": 0.0,
+"sat_dentro_mod_tol": 0.0,
+"mod_con_sat_tol": 0.0
+},
+{
+"tramo": "Blanco: cañadón (camino a El Pachón)",
+"sat_km2": 2.0434,
+"mod_km2": 1.7966000000000002,
+"ambos_km2": 1.4988000000000001,
+"solo_sat_km2": 0.5446,
+"solo_mod_km2": 0.2978,
+"csi": 0.6401845207585853,
+"sat_dentro_mod_tol": 0.8381618870509935,
+"mod_con_sat_tol": 0.9681064232439052
+},
+{
+"tramo": "Los Patos alto",
+"sat_km2": 0.6782,
+"mod_km2": 1.1682000000000001,
+"ambos_km2": 0.504,
+"solo_sat_km2": 0.17420000000000002,
+"solo_mod_km2": 0.6642,
+"csi": 0.37544696066746125,
+"sat_dentro_mod_tol": 0.8351518726039516,
+"mod_con_sat_tol": 0.7302687895908235
+},
+{
+"tramo": "Junta – Las Juntas",
+"sat_km2": 1.7181000000000002,
+"mod_km2": 1.832,
+"ambos_km2": 1.2735,
+"solo_sat_km2": 0.4446,
+"solo_mod_km2": 0.5585,
+"csi": 0.5593868048844769,
+"sat_dentro_mod_tol": 0.7944240731040102,
+"mod_con_sat_tol": 0.8900109170305677
+},
+{
+"tramo": "Las Juntas – Villa Pituil",
+"sat_km2": 1.2538,
+"mod_km2": 0.9619000000000001,
+"ambos_km2": 0.7100000000000001,
+"solo_sat_km2": 0.5438000000000001,
+"solo_mod_km2": 0.2519,
+"csi": 0.47154147572557614,
+"sat_dentro_mod_tol": 0.8136066358270857,
+"mod_con_sat_tol": 0.8464497348996777
+},
+{
+"tramo": "Villa Pituil – Barreal",
+"sat_km2": 0.9588000000000001,
+"mod_km2": 0.9566,
+"ambos_km2": 0.7041000000000001,
+"solo_sat_km2": 0.25470000000000004,
+"solo_mod_km2": 0.2525,
+"csi": 0.5812763147032114,
+"sat_dentro_mod_tol": 0.8828744263662912,
+"mod_con_sat_tol": 0.8586661091365252
+},
+{
+"tramo": "Barreal – Sorocayense",
+"sat_km2": 0.0,
+"mod_km2": 0.0,
+"ambos_km2": 0.0,
+"solo_sat_km2": 0.0,
+"solo_mod_km2": 0.0,
+"csi": 0.0,
+"sat_dentro_mod_tol": 0.0,
+"mod_con_sat_tol": 0.0
+},
+{
+"tramo": "Sorocayense – Tamberías",
+"sat_km2": 0.0442,
+"mod_km2": 0.0285,
+"ambos_km2": 0.0216,
+"solo_sat_km2": 0.022600000000000002,
+"solo_mod_km2": 0.006900000000000001,
+"csi": 0.4227005870841487,
+"sat_dentro_mod_tol": 0.6719457013574661,
+"mod_con_sat_tol": 0.9543859649122807
+},
+{
+"tramo": "Tamberías – Pioneros – Colón",
+"sat_km2": 2.9644,
+"mod_km2": 3.5723000000000003,
+"ambos_km2": 2.4393000000000002,
+"solo_sat_km2": 0.5251,
+"solo_mod_km2": 1.133,
+"csi": 0.5953287450578416,
+"sat_dentro_mod_tol": 0.9597220348131157,
+"mod_con_sat_tol": 0.8322649273577247
+},
+{
+"tramo": "La Isla – Calingasta",
+"sat_km2": 4.3260000000000005,
+"mod_km2": 6.2698,
+"ambos_km2": 3.5490000000000004,
+"solo_sat_km2": 0.777,
+"solo_mod_km2": 2.7208,
+"csi": 0.5036328546290515,
+"sat_dentro_mod_tol": 0.9525196486361535,
+"mod_con_sat_tol": 0.7160674981658107
+},
+{
+"tramo": "Calingasta – La Junta",
+"sat_km2": 3.8448,
+"mod_km2": 4.031000000000001,
+"ambos_km2": 3.0401000000000002,
+"solo_sat_km2": 0.8047000000000001,
+"solo_mod_km2": 0.9909,
+"csi": 0.6286783712802697,
+"sat_dentro_mod_tol": 0.8497191011235955,
+"mod_con_sat_tol": 0.8848424708509055
+},
+{
+"tramo": "TOTAL",
+"sat_km2": 17.8317,
+"mod_km2": 20.6169,
+"ambos_km2": 13.740400000000001,
+"solo_sat_km2": 4.0913,
+"solo_mod_km2": 6.8765,
+"csi": 0.5561068794974947,
+"sat_dentro_mod_tol": 0.884542696433879,
+"mod_con_sat_tol": 0.8204531234084659
 }
 ]
 }

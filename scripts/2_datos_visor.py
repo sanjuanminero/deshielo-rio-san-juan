@@ -4,6 +4,7 @@
     cultivos con agua, por zona (Barreal, Tamberías–Los Pioneros, Calingasta);
   - agua detectada por Sentinel-2 en 15 fechas, exposición del 13/11, 8/12 y 15/12 (caminos, edificios, márgenes con vegetación);
   - sitios, noticias, traza del camino, comparación modelo–satélite por tramo (Rev. 1 y Rev. 2) y comprobación con diciembre."""
+import sys as _sy, os as _os; _sy.path.insert(0, _os.path.dirname(_os.path.abspath(__file__))); import contorno as CT
 import os, sys, io, json, numpy as np, rasterio, fiona
 from rasterio.warp import reproject, Resampling
 from scipy import ndimage as ndi
@@ -216,13 +217,11 @@ import glob
 for f in sorted(glob.glob(SAT + r"\S2\agua_????????.tif")):
     fe = os.path.basename(f)[5:13]
     with rasterio.open(f) as src: a = src.read(1); Ta = src.transform
-    m = (a == 1).astype(np.uint8); xs = []
-    for g, v in features.shapes(m, mask=m == 1, transform=Ta, connectivity=8):
-        pg = shape(g).simplify(5)
-        if pg.area >= 300: xs.append({"type": "Feature", "geometry": geo84(pg, 4), "properties": {"ha": round(pg.area / 1e4, 2)}})
+    # contorno continuo (contorno.py, 21/12): cierre de 20 m, islas de menos de 0,5 ha rellenas, bordes suavizados
+    xs = [{"type": "Feature", "geometry": geo84(pg, 4), "properties": {"ha": round(pg.area / 1e4, 2)}} for pg in CT.poligonos(CT.cerrar(a == 1, px_m=abs(Ta.a)), Ta)]
     guardar("agua_sat_%s.geojson" % fe, xs)
 # qué tocaba el agua en cada fecha con exposición calculada (expo.py: antes = 2/5/2026, vegetación = 13/11/2025)
-FEXPO = ("20261113", "20261208", "20261215")
+FEXPO = ("20261113", "20261208", "20261215", "20261217")
 pt84 = lambda r: {"type": "Point", "coordinates": [r5(v) for v in a84.transform(r["E"], r["N"])]}
 expo = {}
 for fe in FEXPO:
@@ -247,7 +246,7 @@ CMP = json.load(open(SAT + r"\comparacion_20261113.json", encoding="utf-8"))
 RES["calibracion"] = dict(fecha=CMP["fecha"], tolerancia_m=CMP["tolerancia_m"],
                           corridas={k: CMP["corridas"][k] for k in ("v4_n035", "v5_n035", "q125_v5", "q250_v5", "q300_v5", "q600_v5")})
 # comprobación con diciembre: mismas corridas (revisión 2) contra el agua del 8/12 (día siguiente al pico) y del 15/12
-RES["calibracion"]["comprobacion"] = {fe: {k: c["corridas"][k] for k in ("q125_v5", "v5_n035", "q250_v5", "q300_v5", "q600_v5")} for fe in ("20261113", "20261208", "20261215")
+RES["calibracion"]["comprobacion"] = {fe: {k: c["corridas"][k] for k in ("q125_v5", "v5_n035", "q250_v5", "q300_v5", "q600_v5")} for fe in ("20261113", "20261208", "20261215", "20261217")
                                       for c in [json.load(open(SAT + r"\comparacion_%s.json" % fe, encoding="utf-8"))]}
 json.dump(RES, open(os.path.join(OUT, "resumen.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=0)
 print("resumen.json %.0f kB" % (os.path.getsize(os.path.join(OUT, "resumen.json")) / 1024))

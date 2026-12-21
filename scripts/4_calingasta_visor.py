@@ -7,6 +7,7 @@ r"""Visor web · paso 4: río Calingasta y camino de acceso a Los Azules -> WEB\
   - cauces que cruza el camino por encima del tramo modelado, con el caudal de cada escenario;
   - agua de Sentinel-2 junto al río Calingasta en las 15 fechas y comprobación modelo–satélite (13/11, 8/12, 15/12);
   - contraste con HEC-RAS (600)."""
+import sys as _sy, os as _os; _sy.path.insert(0, _os.path.dirname(_os.path.abspath(__file__))); import contorno as CT
 import os, sys, io, json, glob, numpy as np, rasterio
 from rasterio.warp import reproject, Resampling
 from rasterio import features
@@ -176,17 +177,23 @@ def agua_fecha(f):
     if n:
         sz = ndi.sum(w, lab, range(1, n + 1)); keep = np.unique(lab[w & (DIST <= 80)]); keep = keep[keep > 0]; keep = keep[sz[keep - 1] >= 3]; w = np.isin(lab, keep)
     valido = ok & (DIST <= 80)
-    return w, float(valido.sum() / max((DIST <= 80).sum(), 1)), fuera
+    return w, float(valido.sum() / max((DIST <= 80).sum(), 1)), fuera, ok
 RES["satelite"] = {}
 for f in sorted(glob.glob(SAT + r"\S2\s2_????????.tif")):
-    fe = os.path.basename(f)[3:11]; w, val, fuera = agua_fecha(f)
+    fe = os.path.basename(f)[3:11]; w, val, fuera, okf = agua_fecha(f)
     RES["satelite"][fe] = dict(km2=round(float(w.sum()) * 1e-4, 3), visible=round(val, 2), fuera_valle_km2=round(fuera, 3))
-    m = w.astype(np.uint8); xs = []
-    for g, v in features.shapes(m, mask=m == 1, transform=T, connectivity=8):
-        pg = shape(g).simplify(5)
-        if pg.area >= 300: xs.append({"type": "Feature", "geometry": geo84(pg, 4), "properties": {"ha": round(pg.area / 1e4, 2)}})
+    wc = CT.cerrar(w, px_m=abs(T.a))
+    xs = [{"type": "Feature", "geometry": geo84(pg, 4), "properties": {"ha": round(pg.area / 1e4, 2)}} for pg in CT.poligonos(wc, T)]   # contorno continuo (contorno.py)
+    # hilos: el río Calingasta corre todo el año; entre manchas a la vista el agua pasa por un brazo más angosto que el píxel.
+    # Sólo se dibujan donde la imagen se ve (sin nubes en el 90 % del recorrido); bajo nubes no se infiere nada.
+    if w.sum() >= 50:
+        inv = ~T
+        for ln in CT.hilos(wc, PK * 1000, DIST, HAND, T, pk_fin=float(PK[w].max()) * 1000, dmax=150):
+            px = [inv * ln.interpolate(d).coords[0] for d in np.linspace(0, ln.length, max(int(ln.length / 10), 2))]
+            vis = np.mean([okf[min(max(int(r), 0), okf.shape[0] - 1), min(max(int(c), 0), okf.shape[1] - 1)] for c, r in px])
+            if vis >= 0.9: xs.append({"type": "Feature", "geometry": geo84(ln, 4), "properties": {"hilo": 1}})
     json.dump({"type": "FeatureCollection", "features": xs}, open(os.path.join(OUT, "cal_agua_sat_%s.geojson" % fe), "w", encoding="utf-8"), separators=(",", ":"))
-    if fe in ("20261113", "20261208", "20261215"):
+    if fe in ("20261113", "20261208", "20261215", "20261217"):
         RES["satelite"][fe]["dentro"] = {}
         for k, run in RUNS.items():
             Wm = ndi.binary_dilation(hmax(os.path.join(C, run, "post", "hmax_10m.tif")) > 0.05, iterations=3)       # tolerancia de 30 m

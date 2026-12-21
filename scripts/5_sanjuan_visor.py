@@ -19,7 +19,7 @@ RC = types.ModuleType("rc"); exec(compile(_src.replace("sys.stdout = io.TextIOWr
 SJ = r"E:\DAMS\RIO_SAN_JUAN"; M = SJ + r"\MODELO"; IB = SJ + r"\IBER_EXT"; OUT = RC.OUT; DAT = r"E:\DAMS\RIO_LOS_PATOS\WEB\datos"
 GR = json.load(open(os.path.join(M, "grilla.json")))
 a_ll = Transformer.from_crs(5344, 4326, always_xy=True).transform
-FECHAS = ["20261105", "20261127", "20261205", "20261215"]
+FECHAS = ["20261105", "20261127", "20261205", "20261215", "20261217"]
 
 def gj_ll(geom, props=None, simp=None):
     g = geom.simplify(simp) if simp else geom
@@ -34,6 +34,16 @@ def valle10(sh):
     return d[ii][:, jj]
 
 def sat():
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); sys.path.insert(0, os.path.join(SJ, "SAT"))
+    global CT, PK10, D10, HAND10, CS_FR
+    import contorno as CT
+    with rasterio.open(os.path.join(SJ, "SAT", "S2", "agua_20261215.tif")) as s_: sh10 = s_.shape   # grilla de 10 m del satélite (sin importar s2_sj: reenvuelve stdout)
+    def a10(a):
+        ii = np.minimum(((np.arange(sh10[0]) + 0.5) * 10 / GR["res"]).astype(int), a.shape[0] - 1); jj = np.minimum(((np.arange(sh10[1]) + 0.5) * 10 / GR["res"]).astype(int), a.shape[1] - 1)
+        return a[ii][:, jj]
+    PK10 = a10(np.load(os.path.join(M, "pk_celda.npy"), mmap_mode="r")); D10 = a10(np.load(os.path.join(M, "dist_eje.npy"), mmap_mode="r"))
+    HAND10 = np.load(os.path.join(SJ, "SAT", "hand_lecho10.npy"))
+    CS_FR = {k: v["frente_sat_km"] for k, v in json.load(open(os.path.join(IB, "cal_sat.json"), encoding="utf-8"))["fechas"].items()}
     for f in FECHAS:
         src = os.path.join(SJ, "SAT", "S2", "s2_%s.tif" % f)
         with rasterio.open(src) as s: A = s.read(); prof = s.profile
@@ -48,10 +58,13 @@ def sat():
         RC.a_mercator(tmp, lambda a: np.concatenate([a.astype(np.uint8), np.where(a.max(0) > 0, 255, 0).astype(np.uint8)[None]]), "sj_s2_%s" % f, rs=Resampling.bilinear)
         os.remove(tmp)
         with rasterio.open(os.path.join(SJ, "SAT", "S2", "agua_%s.tif" % f)) as s: W = (s.read(1) == 1); T = s.transform
-        W = ndi.binary_closing(W, iterations=1) & V
-        pol = [shape(g) for g, v in features.shapes(W.astype(np.uint8), mask=W, transform=T) if v == 1]
-        pol = [p for p in pol if p.area >= 300]
-        guardar("sj_agua_%s.geojson" % f, [gj_ll(unary_union(pol).buffer(0), {"fecha": f}, 4)] if pol else [])
+        # contorno continuo (contorno.py): cierre de 20 m e islas chicas rellenas; los huecos aguas arriba del frente, como hilo punteado
+        W = CT.cerrar(W & V)
+        pol = CT.poligonos(W, T)
+        fr = CS_FR.get(f)
+        hl = CT.hilos(W, PK10, D10, HAND10, T, pk_fin=fr * 1000) if fr else []
+        guardar("sj_agua_%s.geojson" % f, ([gj_ll(unary_union(pol).buffer(0), {"fecha": f}, 4)] if pol else []) + [gj_ll(l, {"fecha": f, "hilo": 1}, 4) for l in hl])
+        print("   %s: %d manchas, %d hilos punteados" % (f, len(pol), len(hl)))
 
 def capas(corridas):
     for c in corridas:
@@ -75,7 +88,7 @@ def fondo(f="20261215"):
     os.remove(tmp)
 
 def capa_cal():
-    P = os.path.join(IB, "calv2_fi70", "post_696h")
+    P = os.path.join(IB, "calv3_fi70", "post_756h")   # 17/12, día de la última imagen
     RC.a_mercator(os.path.join(P, "hmax_20m.tif"), lambda a: RC.rampa(np.where(a[0] < -1, 0, a[0])), "sj_cal_prof", dst_nodata=-9999.0)
 
 if __name__ == "__main__":

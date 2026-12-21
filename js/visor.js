@@ -7,7 +7,7 @@ const HC = ["#f4de29", "#fa9e0f", "#ed540a", "#d1190a", "#8c0519", "#40001f"];
 const HT = ["H1 · seguro para personas, vehículos y edificios", "H2 · inseguro para vehículos chicos", "H3 · inseguro para vehículos, niños y mayores",
             "H4 · inseguro para todas las personas y vehículos", "H5 · inseguro para todos; edificios con diseño especial", "H6 · cualquier edificio puede fallar"];
 const CLS = { 1: ["#f4de29", "Menos de 30 cm"], 2: ["#fa9e0f", "De 30 cm a 1 m"], 3: ["#d1190a", "Más de 1 m"] };
-const FECHAS = ["20241113", "20251113", "20251215", "20260407", "20260502", "20260820", "20260916", "20261014", "20261024", "20261103", "20261105", "20261108", "20261113", "20261208", "20261215"];
+const FECHAS = ["20241113", "20251113", "20251215", "20260407", "20260502", "20260820", "20260916", "20261014", "20261024", "20261103", "20261105", "20261108", "20261113", "20261208", "20261215", "20261217"];
 const WAYBACK = { "2014": 18691, "2020": 46399, "2025": 43291 };
 const OBS_NOMBRE = { barreal_san_martin: "Barreal · calle San Martín (parador)", barreal_matadero: "Barreal · defensa del Matadero", tamberias_costanera: "Tamberías · costanera",
                      pioneros: "Pasarela Los Pioneros", rp400: "RP 400 (acceso a Las Hornillas)" };
@@ -104,7 +104,8 @@ async function aguaSat(fecha, estilo) {
   G.sat.clearLayers(); if (!fecha) return;
   const [g0, g1] = await Promise.all([traer(`datos/agua_sat_${fecha}.geojson`), traer(`datos/cal_agua_sat_${fecha}.geojson`).catch(() => ({ features: [] }))]);
   const gj = { type: "FeatureCollection", features: g0.features.concat(g1.features) };
-  L.geoJSON(gj, { pane: "vector", interactive: false, style: Object.assign({ color: "#00e5ff", weight: 1.2, fillColor: "#00c8ff", fillOpacity: .35 }, estilo || {}) }).addTo(G.sat);
+  const st = Object.assign({ color: "#00e5ff", weight: 1.2, fillColor: "#00c8ff", fillOpacity: .35 }, estilo || {});
+  L.geoJSON(gj, { pane: "vector", interactive: false, style: f => f.properties.hilo ? { color: st.color, weight: 2, opacity: .95, dashArray: "3 5", lineCap: "round" } : st }).addTo(G.sat);
 }
 async function referencias() {
   const s = await traer("datos/sitios.geojson");
@@ -140,14 +141,15 @@ const L_PROF = `<h4>Profundidad del agua</h4><div class="grad" style="background
 const L_PELI = `<h4>Peligrosidad (ARR 2019)</h4>` + HC.map((c, k) => `<div class="it"><span class="sw" style="background:${c}"></span>${HT[k]}</div>`).join("");
 const L_CAM = `<h4>Vías con agua encima</h4>` + Object.values(CLS).map(([c, t]) => `<div class="it"><span class="sw linea" style="background:${c}"></span>${t}</div>`).join("") +
   `<div class="it"><span class="sw linea" style="background:#fff"></span>Camino a El Pachón (seco)</div><div class="it"><span class="sw linea" style="background:repeating-linear-gradient(90deg,#fff 0 5px,transparent 5px 9px)"></span>Camino a Los Azules (seco)</div>`;
-const L_SAT = f => `<h4>Agua vista por Sentinel-2</h4><div class="it"><span class="sw" style="background:rgba(0,200,255,.45);border:1px solid #00e5ff"></span>${fFecha(f)}</div>`;
+const L_HILO = c => `<div class="it"><span class="sw" style="height:0;border-top:2px dashed ${c};background:none"></span>Hilo de agua más angosto que el píxel (10 m), inferido entre manchas</div>`;
+const L_SAT = f => `<h4>Agua vista por Sentinel-2</h4><div class="it"><span class="sw" style="background:rgba(0,200,255,.45);border:1px solid #00e5ff"></span>${fFecha(f)}</div>${L_HILO("#00e5ff")}`;
 const F_IMP = { "20261113": "13/11 (≈ 125 m³/s)", "20261208": "8/12 (pico, ≈ 580 m³/s)", "20261215": "15/12" };
 const L_COMP = f => `<h4>Modelo contra satélite (${f})</h4><div class="it"><span class="sw" style="background:#1a59d9"></span>Agua en los dos</div><div class="it"><span class="sw" style="background:#e61a1a"></span>Sólo el satélite (el modelo no la ve)</div><div class="it"><span class="sw" style="background:#ffa600"></span>Sólo el modelo</div>`;
 
 /* ------------------------------------------------------------------ selector de caudal */
 // el caudal elegido es el de La Plateada (Blanco + Los Patos alto); en la villa se suma el río Calingasta
 const F_BLANCO = .57, qJunta = q => { const c = qCal(q); return c ? E.RC.escenarios[c].q_junta : 0; };
-const componeQ = q => `<b>${q} m³/s en La Plateada</b> = ${fmt(q * F_BLANCO, 0)} del río Blanco + ${fmt(q * (1 - F_BLANCO), 0)} de Los Patos alto. En Calingasta se suman ${fmt(qJunta(q), 0)} del río Calingasta: <b>${fmt(+q + qJunta(q), 0)} m³/s hasta La Junta</b>.<br>Último dato oficial: 580 m³/s el 8/12. El 16/12 el intendente habló de 250 a 300 (no oficial).`;
+const componeQ = q => `<b>${q} m³/s en La Plateada</b> = ${fmt(q * F_BLANCO, 0)} del río Blanco + ${fmt(q * (1 - F_BLANCO), 0)} de Los Patos alto. En Calingasta se suman ${fmt(qJunta(q), 0)} del río Calingasta: <b>${fmt(+q + qJunta(q), 0)} m³/s hasta La Junta</b>.<br>Último dato medido: 580 m³/s el 8/12. El 21/12 Hidráulica habló de unos 380 en Los Patos y 400 en el río San Juan.`;
 const AGUAS_ABAJO = ["Calingasta", "Aforo Los Patos en Calingasta (11213)", "La Junta con el Castaño"];
 function chips() {
   $("#chips-caudal").innerHTML = Q.map(q => `<button class="chip${q === E.q ? " activa" : ""}" data-q="${q}">${q}<small>m³/s · ${Q_NOTA[q]}</small></button>`).join("");
@@ -286,7 +288,7 @@ function hojaEscenarios() {
 }
 
 /* ------------------------------------------------------------------ pestaña Satélite */
-const FEX = ["20261113", "20261208", "20261215"];                                   // fechas con exposición calculada
+const FEX = ["20261113", "20261208", "20261215", "20261217"];                                   // fechas con exposición calculada
 const fExpo = () => FEX.includes(E.fecha) ? E.fecha : "20261113";
 function hojaSatelite() {
   const R = E.R, s = R.satelite;
@@ -294,10 +296,10 @@ function hojaSatelite() {
   const obsF = Object.keys(s.observaciones).sort();
   let h = `<p>Agua detectada en imágenes <b>Sentinel-2</b> (10 m, gratuitas, Copernicus) con el índice MNDWI, que separa el agua turbia del deshielo de la grava. Tocá una fecha para ver el agua de ese día.</p>
     <div class="linea-tiempo">${FECHAS.map(f => `<div class="lt-col${f === E.fecha ? " activa" : ""}" data-f="${f}" title="${fFecha(f)}: ${fmt(tot(f), 1)} km²"><div class="lt-val">${fmt(tot(f), tot(f) < 10 ? 1 : 0)}</div><div class="lt-bar" style="height:${70 * tot(f) / mx}%"></div><span>${fCorta(f)}</span></div>`).join("")}</div>
-    <p class="nota">km² de agua visible por fecha. En invierno (agosto a octubre) parte del río Blanco está bajo nieve o hielo y el agua se subestima allí.</p>
-    ${E.RC ? `<p class="nota">Río Calingasta (no sumado en las barras): ${["20261113", "20261208", "20261215"].filter(f => E.RC.satelite[f]).map(f => `${fmt(E.RC.satelite[f].km2, 2)} km² el ${fCorta(f)}`).join(" · ")}. Es un río angosto: el satélite sólo ve el agua donde el cauce se abre.</p>` : ""}
+    <p class="nota">km² de agua visible por fecha. En invierno (agosto a octubre) parte del río Blanco está bajo nieve o hielo y el agua se subestima allí. El 17/12 hubo nubes de Sombreros a Tamberías: la barra es más baja por eso, no porque el río bajara.</p>
+    ${E.RC ? `<p class="nota">Río Calingasta (no sumado en las barras): ${["20261113", "20261208", "20261215", "20261217"].filter(f => E.RC.satelite[f]).map(f => `${fmt(E.RC.satelite[f].km2, 2)} km² el ${fCorta(f)}`).join(" · ")}. Es un río angosto: el satélite sólo ve el agua donde el cauce se abre.</p>` : ""}
     <h3>Antes y después</h3><p>Elegí qué comparar; arrastrá la línea amarilla sobre el mapa.</p>
-    <div class="botones">${[["s2_20261113|s2_20261208", "13/11 → 8/12 (pico de diciembre)"], ["s2_20261208|s2_20261215", "8/12 → 15/12"], ["s2_20260502|s2_20261113", "2/5 → 13/11 (Sentinel-2)"], ["s2_20261108|s2_20261113", "8/11 → 13/11 (Sentinel-2)"], ["wb2014|wb2025", "Barreal 2014 → 2025 (alta resolución)"], ["wb2020|s2_20261113", "Barreal 2020 → 13/11/2026"]]
+    <div class="botones">${[["s2_20261113|s2_20261208", "13/11 → 8/12 (pico de diciembre)"], ["s2_20261208|s2_20261215", "8/12 → 15/12"], ["s2_20261215|s2_20261217", "15/12 → 17/12"], ["s2_20260502|s2_20261113", "2/5 → 13/11 (Sentinel-2)"], ["s2_20261108|s2_20261113", "8/11 → 13/11 (Sentinel-2)"], ["wb2014|wb2025", "Barreal 2014 → 2025 (alta resolución)"], ["wb2020|s2_20261113", "Barreal 2020 → 13/11/2026"]]
       .map(([k, t]) => `<button class="boton${E.cort === k ? " activa" : ""}" data-cort="${k}">${t}</button>`).join("")}<button class="boton" data-cort="">Sin cortina</button></div>
     <h3>Cuánto se acercó el agua (satélite)</h3><table><tr><th>Lugar</th>${obsF.map(f => `<th class="n">${fCorta(f)}</th>`).join("")}</tr>${Object.keys(OBS_NOMBRE).map(id => `<tr><td>${OBS_NOMBRE[id]}</td>${obsF.map(f => { const v = (s.observaciones[f].find(x => x[0] === id) || [])[1]; return `<td class="n">${typeof v === "number" ? (v === 0 ? "agua" : fmt(v, 0) + " m") : (v || "–")}</td>`; }).join("")}</tr>`).join("")}</table>
     <h3>Cuánto creció el agua por tramo (2/5 → 13/11)</h3><div class="barras">${s.tramos_antes_despues.map(t => `<div class="bfila"><span>${t.tramo.replace(" (camino a El Pachón)", "")}</span><span class="bcaja"><span class="b" style="width:${100 * t.despues_km2 / 4}%;background:#00c8ff"></span></span><span class="v">${fmt(t.despues_km2, 2)}</span></div>`).join("")}</div>
@@ -305,7 +307,7 @@ function hojaSatelite() {
       <tr><td>Tramos de calles, rutas y caminos con agua encima</td>${FEX.map(f => `<td class="n">${s.expo[f].vias_agua}</td>`).join("")}</tr>
       <tr><td>… del camino a El Pachón con más de 100 m con agua</td>${FEX.map(f => `<td class="n">${s.expo[f].pachon_tramos} (${fmt(s.expo[f].pachon_km, 1)} km)</td>`).join("")}</tr>
       <tr><td>Vegetación de ribera ocupada (seca en 2025)</td>${FEX.map(f => `<td class="n">${fmt(s.expo[f].focos_ha, 0)} ha</td>`).join("")}</tr></table>
-    <p class="nota">El 8/12 parte del río Blanco y del cañadón estaba bajo nubes (se vio el 50 al 60 %), y el 15/12 la escena no cubre Sombreros: en esas fechas el camino a El Pachón está subcontado. El 15/12 el río ya había bajado (${fmt(Object.values(E.R.satelite.serie["20261215"]).reduce((a, v) => a + v[0], 0), 0)} km² de agua contra ${fmt(Object.values(E.R.satelite.serie["20261208"]).reduce((a, v) => a + v[0], 0), 0)} km² el 8/12).</p>
+    <p class="nota">El 8/12 parte del río Blanco y del cañadón estaba bajo nubes (se vio el 50 al 60 %), el 15/12 la escena no cubre Sombreros y el 17/12 hay nubes de Sombreros a Tamberías (sólo se ve bien de La Isla a La Junta); la del 20/12 está tapada: en esas fechas el camino a El Pachón está subcontado. El 15/12 el río ya había bajado (${fmt(Object.values(E.R.satelite.serie["20261215"]).reduce((a, v) => a + v[0], 0), 0)} km² de agua contra ${fmt(Object.values(E.R.satelite.serie["20261208"]).reduce((a, v) => a + v[0], 0), 0)} km² el 8/12).</p>
     <label class="check"><input type="checkbox" id="ver-focos" ${E.focos ? "checked" : ""}> Ver en el mapa las vías con agua y la vegetación ocupada (${fCorta(fExpo())})</label>`;
   $("#tab-satelite").innerHTML = h;
   $("#tab-satelite").querySelectorAll(".lt-col").forEach(c => c.onclick = () => { E.fecha = c.dataset.f; render(); });
@@ -314,10 +316,10 @@ function hojaSatelite() {
     } });
   $("#ver-focos").onchange = ev => { E.focos = ev.target.checked; render(); };
 }
-const T_CORT = { s2_20261208: "Sentinel-2 · 8/12/2026 (pico)", s2_20261215: "Sentinel-2 · 15/12/2026", s2_20260502: "Sentinel-2 · 2/5/2026", s2_20261108: "Sentinel-2 · 8/11/2026", s2_20261113: "Sentinel-2 · 13/11/2026", wb2014: "Alta resolución · 8/1/2014", wb2020: "Alta resolución · 22/9/2020", wb2025: "Alta resolución · 15/10/2025" };
+const T_CORT = { s2_20261208: "Sentinel-2 · 8/12/2026 (pico)", s2_20261215: "Sentinel-2 · 15/12/2026", s2_20261217: "Sentinel-2 · 17/12/2026", s2_20260502: "Sentinel-2 · 2/5/2026", s2_20261108: "Sentinel-2 · 8/11/2026", s2_20261113: "Sentinel-2 · 13/11/2026", wb2014: "Alta resolución · 8/1/2014", wb2020: "Alta resolución · 22/9/2020", wb2025: "Alta resolución · 15/10/2025" };
 
 /* ------------------------------------------------------------------ pestaña Calibración */
-const QDIA = { "20261113": ["q125_v5", "≈ 125 m³/s (estimado)"], "20261208": ["q600_v5", "580 m³/s (medido)"], "20261215": [null, "sin dato publicado"] };
+const QDIA = { "20261113": ["q125_v5", "≈ 125 m³/s (estimado)"], "20261208": ["q600_v5", "580 m³/s (medido)"], "20261215": [null, "sin dato publicado"], "20261217": [null, "sin dato publicado"] };
 const QNOM = { q125_v5: "125 m³/s", v5_n035: "200 m³/s", q250_v5: "250 m³/s", q300_v5: "300 m³/s", q600_v5: "600 m³/s" };
 function hojaCalibracion() {
   const C = E.R.calibracion.corridas, K = E.R.calibracion.comprobacion, run = { comp_rev1_200: "v4_n035", comp_rev2_200: "v5_n035", comp_rev2_125: "q125_v5", comp_dic_200: "v5_n035", comp_dic_300: "q300_v5", comp_dic_600: "q600_v5" }[E.comp];
@@ -333,9 +335,9 @@ function hojaCalibracion() {
         return `<tr><td>${fCorta(f)}</td><td>${t}</td><td class="n">${v ? fmt(v[0], 0) + " %" : "–"}</td><td class="n">${v ? fmt(v[1], 0) + " %" : "–"}</td><td class="n">${QNOM[best]}</td></tr>`; }).join("")}</table>
     <p class="nota">Cada fecha contra el escenario del caudal de ese día. «Modelo visto»: parte del agua del modelo que el satélite también ve (tolerancia ${E.R.calibracion.tolerancia_m} m). «Mejor ajuste»: el escenario con mayor coincidencia (CSI). Explicación en Método.</p>
     <h2>Comprobación con el pico de diciembre</h2>
-    <table><tr><th>Agua observada dentro del modelo</th><th class="n">13/11</th><th class="n">8/12</th><th class="n">15/12</th></tr>
-      ${[["q125_v5", "125 m³/s"], ["v5_n035", "200 m³/s"], ["q250_v5", "250 m³/s"], ["q300_v5", "300 m³/s"], ["q600_v5", "600 m³/s (pico)"]].filter(([k]) => K["20261113"][k]).map(([k, t]) => `<tr><td>${t}</td>${["20261113", "20261208", "20261215"].map(f => `<td class="n">${fmt(pc(K[f][k]), 0)} %</td>`).join("")}</tr>`).join("")}
-      <tr><td>Agua vista por el satélite</td>${["20261113", "20261208", "20261215"].map(f => `<td class="n">${fmt(satKm(f), 1)} km²</td>`).join("")}</tr></table>
+    <table><tr><th>Agua observada dentro del modelo</th><th class="n">13/11</th><th class="n">8/12</th><th class="n">15/12</th><th class="n">17/12</th></tr>
+      ${[["q125_v5", "125 m³/s"], ["v5_n035", "200 m³/s"], ["q250_v5", "250 m³/s"], ["q300_v5", "300 m³/s"], ["q600_v5", "600 m³/s (pico)"]].filter(([k]) => K["20261113"][k]).map(([k, t]) => `<tr><td>${t}</td>${["20261113", "20261208", "20261215", "20261217"].map(f => `<td class="n">${fmt(pc(K[f][k]), 0)} %</td>`).join("")}</tr>`).join("")}
+      <tr><td>Agua vista por el satélite</td>${["20261113", "20261208", "20261215", "20261217"].map(f => `<td class="n">${fmt(satKm(f), 1)} km²</td>`).join("")}</tr></table>
     <h3>Mapa de comparación</h3><div class="botones">${[["comp_dic_600", "8/12 · modelo 600"], ["comp_dic_300", "8/12 · modelo 300"], ["comp_dic_200", "8/12 · modelo 200"], ["comp_rev1_200", "13/11 · revisión 1 · 200"], ["comp_rev2_200", "13/11 · revisión 2 · 200"], ["comp_rev2_125", "13/11 · revisión 2 · 125"]].map(([k, t]) => `<button class="boton${E.comp === k ? " activa" : ""}" data-comp="${k}">${t}</button>`).join("")}</div>
     <h3>Agua observada que el modelo moja, por tramo</h3><p class="nota">Gris: revisión 1 · amarillo: revisión 2 (200 m³/s). Tolerancia de ${E.R.calibracion.tolerancia_m} m.</p>
     <div class="barras">${C.v5_n035.map((t, i) => { const a = C.v4_n035[i].sat_dentro_mod_tol, b = t.sat_dentro_mod_tol; return `<div class="bfila"><span>${t.tramo.replace(" (camino a El Pachón)", "")}</span><span class="bcaja"><span class="b" style="width:${100 * a}%;background:#6b7d99;bottom:50%"></span><span class="b b2" style="width:${100 * b}%;background:#f3c323"></span></span><span class="v">${fmt(100 * a, 0)}→${fmt(100 * b, 0)}%</span></div>`; }).join("")}</div>
@@ -348,7 +350,7 @@ function hojaCalibracion() {
 
 function calCalib() {
   const RC = E.RC; if (!RC) return "";
-  const F = ["20261113", "20261208", "20261215"].filter(f => RC.satelite[f] && RC.satelite[f].dentro), ks = Object.keys(RC.escenarios);
+  const F = ["20261113", "20261208", "20261215", "20261217"].filter(f => RC.satelite[f] && RC.satelite[f].dentro), ks = Object.keys(RC.escenarios);
   return `<h2>Río Calingasta</h2>
     <table><tr><th>Agua observada dentro del modelo</th>${F.map(f => `<th class="n">${fCorta(f)}</th>`).join("")}</tr>${ks.map(k => `<tr><td>${k.startsWith("d") ? QC_NOM[k] : "La Plateada " + k}</td>${F.map(f => `<td class="n">${fmt(100 * RC.satelite[f].dentro[k], 0)} %</td>`).join("")}</tr>`).join("")}
     <tr><td>Agua vista por el satélite</td>${F.map(f => `<td class="n">${fmt(RC.satelite[f].km2, 2)} km²</td>`).join("")}</tr></table>`;
@@ -397,7 +399,7 @@ async function render() {
   if (t !== "satelite") ponerCortina(null);
   if (t === "impacto") {
     hojaImpacto(); ponerRaster(["prof_" + q, qCal(q) && "cal_prof_" + q], .8); caminos(q); aguaSat(E.fImp, { fillOpacity: 0, weight: 1.4, opacity: .9, color: "#00ffd5" });
-    leyenda([L_PROF, L_CAM, `<h4>Agua del ${F_IMP[E.fImp]} (Sentinel-2)</h4><div class="it"><span class="sw" style="border:1.5px solid #00ffd5"></span>Contorno del agua observada</div>`]);
+    leyenda([L_PROF, L_CAM, `<h4>Agua del ${F_IMP[E.fImp]} (Sentinel-2)</h4><div class="it"><span class="sw" style="border:1.5px solid #00ffd5"></span>Contorno del agua observada · última imagen sin nubes</div>${L_HILO("#00ffd5")}`]);
   } else if (t === "escenarios") {
     hojaEscenarios();
     const qx = E.calExtra || qCal(q), hrq = q === "600" ? "600" : "200";

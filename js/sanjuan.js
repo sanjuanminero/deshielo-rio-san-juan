@@ -70,8 +70,11 @@ async function vias(q) {
 async function aguaSat(fecha, estilo) {
   G.sat.clearLayers(); if (!fecha) return;
   const gj = await traer(`datos/sj_agua_${fecha}.geojson`);
-  L.geoJSON(gj, { pane: "vector", interactive: false, style: Object.assign({ color: "#00e5ff", weight: 1.2, fillColor: "#00c8ff", fillOpacity: .35 }, estilo || {}) }).addTo(G.sat);
+  const st = Object.assign({ color: "#00e5ff", weight: 1.2, fillColor: "#00c8ff", fillOpacity: .35 }, estilo || {});
+  L.geoJSON(gj, { pane: "vector", interactive: false, style: f => f.properties.hilo ? { color: st.color, weight: 2, opacity: .95, dashArray: "3 5", lineCap: "round" } : st }).addTo(G.sat);
 }
+const fSat = f => (E.R.satelite.fechas.find(x => x.fecha === f) || {});
+const L_HILO = c => `<div class="it"><span class="sw" style="height:0;border-top:2px dashed ${c};background:none"></span>Hilo de agua más angosto que el píxel (10 m), inferido entre manchas</div>`;
 async function referencias() {
   const R = E.R;
   const eje = await traer("datos/sj_eje.geojson");
@@ -98,7 +101,7 @@ const L_PROF = `<h4>Profundidad del agua</h4><div class="grad" style="background
 const L_PELI = `<h4>Peligrosidad (ARR 2019)</h4>` + HC.map((c, k) => `<div class="it"><span class="sw" style="background:${c}"></span>${HT[k]}</div>`).join("");
 const L_VIAS = `<h4>Vías con agua encima</h4>` + CLS.map(([, c, t]) => `<div class="it"><span class="sw linea" style="background:${c}"></span>${t}</div>`).join("") ;
 const L_REF = `<h4>Puntos de referencia</h4><div class="it"><span class="sw" style="background:#f3c323;border:1.5px solid #10203a;border-radius:50%;width:11px"></span>Puentes, diques y pueblos sobre el río: tocá uno para ver cuánta agua tiene con cada caudal. En Ignacio de la Roza, lo que se largó en los últimos 20 días</div><div class="it"><span class="sw" style="background:#10203a;border:1px solid #fff;border-radius:50%;width:7px"></span>Kilómetro del río desde la presa de Ullum</div>`;
-const L_SAT = f => `<h4>Agua vista por Sentinel-2</h4><div class="it"><span class="sw" style="background:rgba(0,200,255,.45);border:1px solid #00e5ff"></span>${fFecha(f)}</div>`;
+const L_SAT = f => `<h4>Agua vista por Sentinel-2</h4><div class="it"><span class="sw" style="background:rgba(0,200,255,.45);border:1px solid #00e5ff"></span>${fFecha(f)} · ${fSat(f).q_rio || ""}</div>${L_HILO("#00e5ff")}`;
 
 /* ------------------------------------------------------------------ selector de caudal */
 function chips() {
@@ -193,19 +196,19 @@ function irFrente() { const b = E.R.bbox_frente; mapa.flyToBounds([[b[0], b[1]],
 /* ------------------------------------------------------------------ Calibración */
 function hojaCalibracion() {
   const R = E.R, C = R.calibracion;
-  const fila = c => `<tr${c.elegida ? ' class="sel"' : ""}><td>${c.nombre}</td>${C.fechas.map(f => `<td class="n">${fmt((c.frente[f] || {}).km, 1)}</td>`).join("")}<td class="n">${fmt(c.frente_1712, 1)}</td></tr>`;
+  const fila = c => `<tr${c.elegida ? ' class="sel"' : ""}><td>${c.nombre}</td>${C.fechas.map(f => `<td class="n">${fmt((c.frente[f] || {}).km, 1)}</td>`).join("")}<td class="n">${fmt(c.frente_1912, 1)}</td></tr>`;
   $("#tab-calibracion").innerHTML = `
-    <h3>Frente del agua: modelo contra observado (km)</h3><table><tr><th>Infiltración del lecho</th>${C.fechas.map(f => `<th class="n">${fCorta(f)}</th>`).join("")}<th class="n">17/12</th></tr>
-      <tr class="obs"><td><b>Observado</b></td>${C.fechas.map(f => `<td class="n"><b>${fmt(C.obs[f], 1)}</b></td>`).join("")}<td class="n"><b>18,5</b></td></tr>${C.corridas.map(fila).join("")}</table>
-    <p class="nota">Elegida: infiltración del lecho de 70 mm/h. Explicación en Método.</p>
-    <h3>Superficie mojada el 15/12</h3><table><tr><td>Agua del satélite que el modelo moja</td><td class="n">${fmt(100 * C.elegida.sat_mojada, 0)} %</td></tr><tr><td>Agua del modelo que el satélite ve</td><td class="n">${fmt(100 * C.elegida.mod_vista, 0)} %</td></tr></table>`;
+    <h3>Frente del agua: modelo contra observado (km)</h3><table><tr><th>Infiltración del lecho</th>${C.fechas.map(f => `<th class="n">${fCorta(f)}</th>`).join("")}<th class="n">19/12</th></tr>
+      <tr class="obs"><td><b>Observado</b></td>${C.fechas.map(f => `<td class="n"><b>${fmt(C.obs[f], 1)}</b></td>`).join("")}<td class="n"><b>${fmt(C.rodriguez.pk_km, 1)}</b></td></tr>${C.corridas.map(fila).join("")}</table>
+    <p class="nota">Elegida: infiltración del lecho de ${C.elegida.fi} mm/h. Explicación en Método.</p>
+    <h3>Superficie mojada el ${fCorta(C.elegida.fecha)}</h3><table><tr><td>Agua del satélite que el modelo moja</td><td class="n">${fmt(100 * C.elegida.sat_mojada, 0)} %</td></tr><tr><td>Agua del modelo que el satélite ve</td><td class="n">${fmt(100 * C.elegida.mod_vista, 0)} %</td></tr></table>`;
 }
 
 /* ------------------------------------------------------------------ Método */
 function hojaMetodo() {
   const C = E.R.calibracion;
   $("#tab-metodo").innerHTML = E.R.metodo + `<h2>Calibración con el satélite</h2><p>${C.texto}</p><p>${C.conclusion}</p>
-    <p class="nota">Frente observado: Sentinel-2 (agua continua desde el ingreso, huecos de hasta 500 m) y, el 17/12, la llegada al puente de Albardón (RN 40) informada por la prensa. ${C.nota_5dic}</p>
+    <p class="nota">Frente observado: Sentinel-2 (agua continua desde el ingreso, huecos de hasta 500 m) y la llegada al puente de calle Rodríguez el 19/12, informada por la prensa. ${C.nota_5dic}</p>
     <p class="nota">Con 720 m³/s el modelo mete agua por un bajo junto a la Costanera de Rivadavia: el terreno de 30 m no tiene la defensa, hay que verificarlo en el terreno.</p>`;
 }
 
@@ -217,7 +220,7 @@ async function render() {
   if (t !== "satelite") ponerCortina(null);
   if (t === "impacto") {
     hojaImpacto(); ponerRaster("sj_prof_" + q, .8); vias(q); aguaSat(E.R.sat_impacto, { fillOpacity: 0, weight: 1.4, opacity: .9, color: "#00ffd5" });
-    leyenda([L_PROF, L_VIAS, `<h4>Agua del ${fCorta(E.R.sat_impacto)} (Sentinel-2)</h4><div class="it"><span class="sw" style="border:1.5px solid #00ffd5"></span>Contorno del agua observada</div>`]);
+    leyenda([L_PROF, L_VIAS, `<h4>Agua del ${fCorta(E.R.sat_impacto)} (Sentinel-2)</h4><div class="it"><span class="sw" style="border:1.5px solid #00ffd5"></span>Contorno del agua observada · última imagen sin nubes; ese día iban ${fSat(E.R.sat_impacto).q_rio} al río</div>${L_HILO("#00ffd5")}`]);
   } else if (t === "escenarios") {
     hojaEscenarios(); ponerRaster(E.capa === "hecras" ? "sj_prof_hecras" : `sj_${E.capa}_${q}`, E.opac); leyenda([E.capa === "peli" ? L_PELI : L_PROF]);
   } else if (t === "satelite") {
@@ -226,8 +229,8 @@ async function render() {
     else { ponerCortina(null); ponerRaster("sj_s2_" + E.fecha, 1); }
     aguaSat(E.fecha, E.cort ? { fillOpacity: 0, color: "#00e5ff", weight: 1.3 } : null); leyenda([L_SAT(E.fecha)]);
   } else if (t === "calibracion") {
-    hojaCalibracion(); ponerRaster(E.R.calibracion.capa, .95); aguaSat("20261215", { fillOpacity: 0, color: "#ff2d55", weight: 1.5 });
-    leyenda([L_PROF, `<h4>Modelo calibrado al 15/12</h4><div class="it"><span class="sw" style="border:1.5px solid #ff2d55"></span>Agua vista por Sentinel-2 el 15/12</div>`]);
+    hojaCalibracion(); ponerRaster(E.R.calibracion.capa, .95); aguaSat(E.R.sat_impacto, { fillOpacity: 0, color: "#ff2d55", weight: 1.5 });
+    leyenda([L_PROF, `<h4>Modelo calibrado al ${fCorta(E.R.calibracion.elegida.fecha)}</h4><div class="it"><span class="sw" style="border:1.5px solid #ff2d55"></span>Agua vista por Sentinel-2 el ${fCorta(E.R.calibracion.elegida.fecha)}</div>`]);
   } else { hojaMetodo(); ponerRaster("sj_prof_" + q, .8); leyenda([L_PROF]); }
 }
 
