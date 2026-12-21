@@ -41,7 +41,11 @@ const wayback = (anio, o = {}) => L.tileLayer(`https://wayback.maptiles.arcgis.c
 const G = { raster: null, modelo: L.layerGroup().addTo(mapa), caminos: L.layerGroup().addTo(mapa), edificios: L.layerGroup().addTo(mapa), sat: L.layerGroup().addTo(mapa),
             ref: L.layerGroup().addTo(mapa), hitos: L.layerGroup().addTo(mapa), noticias: L.layerGroup().addTo(mapa), izq: null, der: null };
 
-L.control.layers({ "Imagen satelital (Esri)": esri, "Mapa (OpenStreetMap)": osm }, { "Modelación": G.modelo, "Agua observada (Sentinel-2)": G.sat, "Puntos de referencia": G.hitos, "Nombres de lugares": nombres }, { position: "topright" }).addTo(mapa);
+// imagen Sentinel-2 de fondo, como en la parte Ullum → Encón: la del 13/12 es la última que cubre todo el valle (órbita de las 11:51)
+mapa.createPane("s2fondo"); mapa.getPane("s2fondo").style.zIndex = 250;
+const s2_1312 = L.tileLayer("teselas/s2_20261213/{z}/{x}/{y}.png", { minNativeZoom: 9, maxNativeZoom: 14, maxZoom: 18, pane: "s2fondo",
+  errorTileUrl: "data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" });
+L.control.layers({ "Imagen satelital (Esri)": esri, "Mapa (OpenStreetMap)": osm }, { "Modelación": G.modelo, "Agua observada (Sentinel-2)": G.sat, "Puntos de referencia": G.hitos, "Sentinel-2 del 13/12/2026": s2_1312, "Nombres de lugares": nombres }, { position: "topright" }).addTo(mapa);
 
 function ponerRaster(capa, opac) {
   G.modelo.clearLayers();
