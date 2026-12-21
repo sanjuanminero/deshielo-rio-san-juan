@@ -77,7 +77,7 @@ for k, run in (("125", "c125"), ("200", "c200"), ("250", "c250"), ("300", "c300"
     CAPAS["cal_peli_%s" % k] = (lambda k=k, r=run: a_mercator(fus(k, "cal_peligro_10m.tif", os.path.join(C, r, "post", "peligro_10m.tif")), lambda a: paleta(a[0], {i + 1: c for i, c in enumerate(PELI)}), "cal_peli_%s" % k))
 CAPAS["cal_prof_hecras_600"] = lambda: a_mercator(os.path.join(C, "HECRAS", "post", "hmax_10m.tif"), lambda a: rampa(np.where(a[0] < -1, 0, a[0])), "cal_prof_hecras_600", dst_nodata=-9999.0)
 CAPAS["prof_hecras_200"] = lambda: a_mercator(os.path.join(Q, "hecras_200_hmax_15m.tif"), lambda a: rampa(np.where(a[0] < -1, 0, a[0])), "prof_hecras_200", dst_nodata=-9999.0)
-for f in ("20260502", "20261108", "20261113", "20261208", "20261215", "20261217"):
+for f in ("20260502", "20261108", "20261113", "20261208", "20261213", "20261215", "20261217"):
     CAPAS["s2_%s" % f] = (lambda f=f: s2_color(f))
 for fecha, corrida, nom in (("20261113", "v4_n035", "comp_rev1_200"), ("20261113", "v5_n035", "comp_rev2_200"), ("20261113", "q125_v5", "comp_rev2_125"),
                            ("20261208", "v5_n035", "comp_dic_200"), ("20261208", "q300_v5", "comp_dic_300"), ("20261208", "q600_v5", "comp_dic_600")):   # 8/12: día siguiente al pico de diciembre

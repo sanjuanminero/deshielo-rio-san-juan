@@ -220,8 +220,28 @@ for f in sorted(glob.glob(SAT + r"\S2\agua_????????.tif")):
     # contorno continuo (contorno.py, 21/12): cierre de 20 m, islas de menos de 0,5 ha rellenas, bordes suavizados
     xs = [{"type": "Feature", "geometry": geo84(pg, 4), "properties": {"ha": round(pg.area / 1e4, 2)}} for pg in CT.poligonos(CT.cerrar(a == 1, px_m=abs(Ta.a)), Ta)]
     guardar("agua_sat_%s.geojson" % fe, xs)
+# agua «más reciente»: en cada lugar, la última imagen que lo ve sin nubes, nieve ni sombra (las dos órbitas de Sentinel-2
+# cubren partes distintas: la de las 11:41 no llega a Sombreros ni al oeste; la de las 11:51 sí)
+RECIENTE = [f for f in ("20261220", "20261217", "20261215", "20261213", "20261208") if os.path.exists(SAT + r"\S2\agua_%s.tif" % f)]
+sys.path.insert(0, SAT); from tramos import TRAMOS
+TR = np.load(SAT + r"\tramo10.npy"); VA = np.load(SAT + r"\valle10.npy")
+hecho = None; xs = []; usa = {}
+for fe in RECIENTE:
+    with rasterio.open(SAT + r"\S2\agua_%s.tif" % fe) as src: a = src.read(1); Ta = src.transform
+    if hecho is None: hecho = np.zeros(a.shape, bool)
+    toma = (a != 255) & VA & ~hecho
+    if toma.sum() < 1000: continue
+    hecho |= (a != 255) & VA
+    xs += [{"type": "Feature", "geometry": geo84(pg, 4), "properties": {"ha": round(pg.area / 1e4, 2), "fecha": fe}} for pg in CT.poligonos(CT.cerrar((a == 1) & toma, px_m=abs(Ta.a)), Ta)]
+    for k in range(len(TRAMOS)):
+        m = (TR == k) & VA; n = int((toma & m).sum())
+        if n > 0.3 * m.sum(): usa.setdefault(TRAMOS[k][0], fe)
+    del a, toma
+guardar("agua_sat_reciente.geojson", xs)
+RECI = dict(fechas=RECIENTE, por_tramo=usa)
+print("  más reciente por tramo:", usa)
 # qué tocaba el agua en cada fecha con exposición calculada (expo.py: antes = 2/5/2026, vegetación = 13/11/2025)
-FEXPO = ("20261113", "20261208", "20261215", "20261217")
+FEXPO = ("20261113", "20261208", "20261213", "20261215", "20261217")
 pt84 = lambda r: {"type": "Point", "coordinates": [r5(v) for v in a84.transform(r["E"], r["N"])]}
 expo = {}
 for fe in FEXPO:
@@ -241,12 +261,12 @@ OBS = json.load(open(SAT + r"\EXPO\observaciones_satelite.json", encoding="utf-8
 RES["satelite"] = dict(serie={fe: {t["tramo"]: [round(t["km2"], 3), round(t["valido"], 3)] for t in v} for fe, v in SER.items()},
                        observaciones=OBS, pueblos=EXP["pueblos"], tramos_antes_despues=EXP["tramos"], expo=expo,
                        caminos_1311=[dict(via=c["via"], clase=c["clase"], con_agua_m=round(c["con_agua_m"]), largo_m=round(c["largo_m"]), nuevo=not c["ya_antes"], tramo=c["tramo"]) for c in EXP["caminos"]],
-                       edificios_1311=len(EXP["edificios"]), focos_ha=round(sum(f["ha"] for f in EXP["focos"]), 1))
+                       edificios_1311=len(EXP["edificios"]), focos_ha=round(sum(f["ha"] for f in EXP["focos"]), 1), reciente=RECI)
 CMP = json.load(open(SAT + r"\comparacion_20261113.json", encoding="utf-8"))
 RES["calibracion"] = dict(fecha=CMP["fecha"], tolerancia_m=CMP["tolerancia_m"],
                           corridas={k: CMP["corridas"][k] for k in ("v4_n035", "v5_n035", "q125_v5", "q250_v5", "q300_v5", "q600_v5")})
 # comprobación con diciembre: mismas corridas (revisión 2) contra el agua del 8/12 (día siguiente al pico) y del 15/12
-RES["calibracion"]["comprobacion"] = {fe: {k: c["corridas"][k] for k in ("q125_v5", "v5_n035", "q250_v5", "q300_v5", "q600_v5")} for fe in ("20261113", "20261208", "20261215", "20261217")
+RES["calibracion"]["comprobacion"] = {fe: {k: c["corridas"][k] for k in ("q125_v5", "v5_n035", "q250_v5", "q300_v5", "q600_v5")} for fe in ("20261113", "20261208", "20261213", "20261215", "20261217")
                                       for c in [json.load(open(SAT + r"\comparacion_%s.json" % fe, encoding="utf-8"))]}
 json.dump(RES, open(os.path.join(OUT, "resumen.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=0)
 print("resumen.json %.0f kB" % (os.path.getsize(os.path.join(OUT, "resumen.json")) / 1024))

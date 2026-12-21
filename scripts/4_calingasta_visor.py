@@ -193,13 +193,31 @@ for f in sorted(glob.glob(SAT + r"\S2\s2_????????.tif")):
             vis = np.mean([okf[min(max(int(r), 0), okf.shape[0] - 1), min(max(int(c), 0), okf.shape[1] - 1)] for c, r in px])
             if vis >= 0.9: xs.append({"type": "Feature", "geometry": geo84(ln, 4), "properties": {"hilo": 1}})
     json.dump({"type": "FeatureCollection", "features": xs}, open(os.path.join(OUT, "cal_agua_sat_%s.geojson" % fe), "w", encoding="utf-8"), separators=(",", ":"))
-    if fe in ("20261113", "20261208", "20261215", "20261217"):
+    if fe in ("20261113", "20261208", "20261213", "20261215", "20261217"):
         RES["satelite"][fe]["dentro"] = {}
         for k, run in RUNS.items():
             Wm = ndi.binary_dilation(hmax(os.path.join(C, run, "post", "hmax_10m.tif")) > 0.05, iterations=3)       # tolerancia de 30 m
             RES["satelite"][fe]["dentro"][k] = round(float((w & Wm).sum() / max(w.sum(), 1)), 3)
     print("  satélite %s: %.2f km² junto al río Calingasta (%.0f %% del cauce visible; %.2f km² fuera del valle descartados)%s" % (fe, w.sum() * 1e-4, 100 * val, fuera,
           " · dentro del modelo: " + ", ".join("%s %.0f %%" % (k, 100 * v) for k, v in RES["satelite"][fe]["dentro"].items()) if "dentro" in RES["satelite"][fe] else ""))
+# agua «más reciente» junto al río Calingasta: en cada lugar, la última imagen que lo ve (ver 2_datos_visor.py)
+hecho = np.zeros((NY, NX), bool); xs = []; usa = {}; BANDA = DIST <= 80
+KMC = np.clip((78.4 - PK) / 1.03, 0, None).astype(np.float32); BKM = (KMC // 10).astype(np.int16)     # km del camino a Los Azules (aprox., desde la villa)
+cuenta = {}
+for fe in ("20261220", "20261217", "20261215", "20261213", "20261208"):
+    f = SAT + r"\S2\s2_%s.tif" % fe
+    if not os.path.exists(f): continue
+    w, val, fuera, okf = agua_fecha(f); toma = okf & ~hecho & BANDA
+    if toma.sum() < 500: continue
+    hecho |= okf & BANDA; wc = CT.cerrar(w & toma, px_m=abs(T.a))
+    xs += [{"type": "Feature", "geometry": geo84(pg, 4), "properties": {"ha": round(pg.area / 1e4, 2), "fecha": fe}} for pg in CT.poligonos(wc, T)]
+    for b in np.unique(BKM[BANDA]): cuenta.setdefault(int(b), {})[fe] = int((toma & (BKM == b)).sum())
+for b, c in sorted(cuenta.items()):
+    fe = max(c, key=c.get)
+    if c[fe] > 0: usa.setdefault(fe, []).append(b * 10)
+json.dump({"type": "FeatureCollection", "features": xs}, open(os.path.join(OUT, "cal_agua_sat_reciente.geojson"), "w", encoding="utf-8"), separators=(",", ":"))
+RES["satelite_reciente"] = usa
+print("  río Calingasta, más reciente (PK km por fecha):", usa)
 # ---------------------------------------------------------------- HEC-RAS
 fr = C + r"\HECRAS\post\_resumen.json"
 if os.path.exists(fr):
