@@ -41,7 +41,7 @@ def a_mercator(src, banda_fn, nombre, rs=Resampling.nearest, dst_nodata=None):
     with rasterio.open(os.path.join(OUT, nombre + ".tif"), "w", **prof) as d: d.write(rgba)
     print("%-22s %d×%d  (%.0f %% con dato)" % (nombre, W, H, 100 * (rgba[3] > 0).mean()))
 
-def s2_color(fecha):
+def s2_color(fecha, ir=False):
     """Sentinel-2 en color natural recortado al valle + 1 km (el resto del recuadro no hace falta en el visor)."""
     V = np.load(B + r"\SATELITE\valle10.npy").copy()
     # + dominio del río Calingasta (grilla de 10 m propia, se lleva a la del satélite)
@@ -55,15 +55,18 @@ def s2_color(fecha):
     with rasterio.open(os.path.join(B, "SATELITE", "S2", "s2_%s.tif" % fecha)) as s:
         ii = np.nonzero((~lejos).any(1))[0]; jj = np.nonzero((~lejos).any(0))[0]
         win = rasterio.windows.Window(jj[0], ii[0], jj[-1] + 1 - jj[0], ii[-1] + 1 - ii[0])
-        R = s.read((3, 2, 1), window=win).astype(np.float32) * 1e-4; Tw = s.window_transform(win)
-    A = (np.clip(R / 0.32, 0, 1) ** 0.85 * 254 + 1).astype(np.uint8); A[:, R[0] <= 0] = 0
+        R = s.read((5, 4, 2) if ir else (3, 2, 1), window=win).astype(np.float32) * 1e-4; Tw = s.window_transform(win)
+    if ir:   # falso color B11 / B08 / B03 (igual que Ullum → Encón): agua azul oscuro, vegetación verde, grava rosada
+        A = np.stack([np.clip((R[k] - lo) / (hi - lo), 0, 1) * 254 + 1 for k, (lo, hi) in enumerate([(.03, .45), (.03, .45), (.02, .26)])]).astype(np.uint8)
+    else: A = (np.clip(R / 0.32, 0, 1) ** 0.85 * 254 + 1).astype(np.uint8)
+    A[:, R[0] <= 0] = 0
     A[:, lejos[ii[0]:ii[-1] + 1, jj[0]:jj[-1] + 1]] = 0; del R
     prof = dict(driver="GTiff", width=A.shape[2], height=A.shape[1], count=3, dtype="uint8", crs="EPSG:5344", transform=Tw, nodata=0, tiled=True)
     tmp = os.path.join(OUT, "_s2_%s_rec.tif" % fecha)
     with rasterio.open(tmp, "w", **dict(prof, compress="deflate")) as d: d.write(A)
     def fn(a):
         al = np.where(a.max(0) > 0, 255, 0).astype(np.uint8); return np.concatenate([a.astype(np.uint8), al[None]])
-    a_mercator(tmp, fn, "s2_%s" % fecha, rs=Resampling.bilinear); os.remove(tmp)
+    a_mercator(tmp, fn, ("ir_%s" if ir else "s2_%s") % fecha, rs=Resampling.bilinear); os.remove(tmp)
 
 def fus(q, nom, orig):
     """ráster del modelo conjunto Los Patos + Calingasta si existe (CONJUNTO/fusion.py)"""
@@ -83,6 +86,7 @@ CAPAS["cal_prof_hecras_600"] = lambda: a_mercator(os.path.join(C, "HECRAS", "pos
 CAPAS["prof_hecras_200"] = lambda: a_mercator(os.path.join(Q, "hecras_200_hmax_15m.tif"), lambda a: rampa(np.where(a[0] < -1, 0, a[0])), "prof_hecras_200", dst_nodata=-9999.0)
 for f in ("20260502", "20261108", "20261113", "20261208", "20261213", "20261215", "20261217"):
     CAPAS["s2_%s" % f] = (lambda f=f: s2_color(f))
+    CAPAS["ir_%s" % f] = (lambda f=f: s2_color(f, ir=True))
 for fecha, corrida, nom in (("20261113", "v4_n035", "comp_rev1_200"), ("20261113", "v5_n035", "comp_rev2_200"), ("20261113", "q125_v5", "comp_rev2_125"),
                            ("20261208", "v5_n035", "comp_dic_200"), ("20261208", "q300_v5", "comp_dic_300"), ("20261208", "q600_v5", "comp_dic_600")):   # 8/12: día siguiente al pico de diciembre
     CAPAS[nom] = (lambda f=fecha, c=corrida, n=nom: a_mercator(os.path.join(S2, "comp_%s_%s.tif" % (f, c)), lambda a: paleta(a[0], COMP), n))

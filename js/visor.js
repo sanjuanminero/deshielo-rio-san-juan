@@ -24,6 +24,8 @@ const traer = u => cache[u] || (cache[u] = fetch(u).then(r => { if (!r.ok) throw
 const mapa = L.map("mapa", { zoomControl: true, preferCanvas: true, minZoom: 8, maxZoom: 18 });
 const esri = L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",
   { maxZoom: 19, attribution: "Imagen: Esri, Maxar, Earthstar Geographics" }).addTo(mapa);
+// versión del visor (el ?v= del script): va en la URL de las teselas para que el navegador no mezcle teselas guardadas de una versión anterior
+const VER = ((document.currentScript && document.currentScript.src.match(/[?&]v=(\d+)/)) || [])[1] || "0";
 const osm = L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 19, attribution: "© OpenStreetMap" });
 const nombres = L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}",
   { maxZoom: 19, pane: "overlayPane", opacity: .85 });
@@ -33,7 +35,7 @@ L.control.scale({ imperial: false }).addTo(mapa);
 ["raster", "izq", "der", "vector", "puntos"].forEach((p, k) => { mapa.createPane(p); mapa.getPane(p).style.zIndex = 380 + k * 10; });
 const R_PUNTOS = L.svg({ pane: "puntos" });   // en SVG: un lienzo encima de otro tapa los clics del de abajo
 
-const teselas = (capa, o = {}) => L.tileLayer(`teselas/${capa}/{z}/{x}/{y}.png`, Object.assign({ minNativeZoom: 9, maxNativeZoom: capa.startsWith("s2_") ? 14 : 15, maxZoom: 18,
+const teselas = (capa, o = {}) => L.tileLayer(`teselas/${capa}/{z}/{x}/{y}.png?v=${VER}`, Object.assign({ minNativeZoom: 9, maxNativeZoom: capa.startsWith("s2_") ? 14 : 15, maxZoom: 18,
   pane: "raster", opacity: .85, errorTileUrl: "data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" }, o));
 const wayback = (anio, o = {}) => L.tileLayer(`https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/${WAYBACK[anio]}/{z}/{y}/{x}`,
   Object.assign({ maxZoom: 19, attribution: "Esri World Imagery Wayback" }, o));
@@ -43,9 +45,13 @@ const G = { raster: null, modelo: L.layerGroup().addTo(mapa), caminos: L.layerGr
 
 // imagen Sentinel-2 de fondo, como en la parte Ullum → Encón: la del 13/12 es la última que cubre todo el valle (órbita de las 11:51)
 mapa.createPane("s2fondo"); mapa.getPane("s2fondo").style.zIndex = 250;
-const s2_1312 = L.tileLayer("teselas/s2_20261213/{z}/{x}/{y}.png", { minNativeZoom: 9, maxNativeZoom: 14, maxZoom: 18, pane: "s2fondo",
+const s2_1312 = L.tileLayer("teselas/s2_20261213/{z}/{x}/{y}.png?v=" + VER, { minNativeZoom: 9, maxNativeZoom: 14, maxZoom: 18, pane: "s2fondo",
   errorTileUrl: "data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" });
-L.control.layers({ "Imagen satelital (Esri)": esri, "Mapa (OpenStreetMap)": osm }, { "Modelación": G.modelo, "Agua observada (Sentinel-2)": G.sat, "Puntos de referencia": G.hitos, "Sentinel-2 del 13/12/2026": s2_1312, "Nombres de lugares": nombres }, { position: "topright" }).addTo(mapa);
+// falso color infrarrojo (B11 / B08 / B03): el agua turbia del deshielo, marrón como la grava en color natural, sale azul oscuro
+const irCapa = f => L.tileLayer(`teselas/ir_${f}/{z}/{x}/{y}.png?v=${VER}`, { minNativeZoom: 9, maxNativeZoom: 13, maxZoom: 18, pane: "s2fondo",
+  errorTileUrl: "data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" });
+L.control.layers({ "Imagen satelital (Esri)": esri, "Mapa (OpenStreetMap)": osm }, { "Modelación": G.modelo, "Agua observada (Sentinel-2)": G.sat, "Puntos de referencia": G.hitos, "Sentinel-2 del 13/12/2026": s2_1312,
+  "Sentinel-2 infrarrojo 13/12 (agua en azul)": irCapa("20261213"), "Sentinel-2 infrarrojo 17/12 (sólo el este)": irCapa("20261217"), "Nombres de lugares": nombres }, { position: "topright" }).addTo(mapa);
 
 function ponerRaster(capa, opac) {
   G.modelo.clearLayers();
@@ -76,7 +82,7 @@ function ponerCortina(izq, der, tIzq, tDer) {
 }
 const capaCortina = (clave, lado) => clave.startsWith("wb") ? wayback(clave.slice(2), { pane: lado }) :
   clave === "esri" ? L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}", { maxZoom: 19, pane: lado }) :
-  teselas(clave, { pane: lado, opacity: 1 });
+  teselas(clave, Object.assign({ pane: lado, opacity: 1 }, /^(s2_20260502|s2_20261108|ir_)/.test(clave) ? { maxNativeZoom: 13 } : {}));
 
 /* ------------------------------------------------------------------ capas vectoriales */
 async function caminos(q) {
@@ -316,7 +322,7 @@ function hojaSatelite() {
     ${E.RC ? `<p class="nota">Río Calingasta (no sumado en las barras): ${["20261113", "20261208", "20261213", "20261215", "20261217"].filter(f => E.RC.satelite[f]).map(f => `${fmt(E.RC.satelite[f].km2, 2)} km² el ${fCorta(f)}`).join(" · ")}. Es un río angosto: el satélite sólo ve el agua donde el cauce se abre.</p>` : ""}
     ${E.AZ ? hojaCaminoAzules() : ""}
     <h3>Antes y después</h3><p>Elegí qué comparar; arrastrá la línea amarilla sobre el mapa.</p>
-    <div class="botones">${[["s2_20261113|s2_20261208", "13/11 → 8/12 (pico de diciembre)"], ["s2_20261208|s2_20261215", "8/12 → 15/12"], ["s2_20261215|s2_20261217", "15/12 → 17/12"], ["s2_20261208|s2_20261213", "8/12 → 13/12 (oeste)"], ["s2_20260502|s2_20261113", "2/5 → 13/11 (Sentinel-2)"], ["s2_20261108|s2_20261113", "8/11 → 13/11 (Sentinel-2)"], ["wb2014|wb2025", "Barreal 2014 → 2025 (alta resolución)"], ["wb2020|s2_20261113", "Barreal 2020 → 13/11/2026"]]
+    <div class="botones">${[["s2_20261113|s2_20261208", "13/11 → 8/12 (pico de diciembre)"], ["s2_20261208|s2_20261215", "8/12 → 15/12"], ["s2_20261215|s2_20261217", "15/12 → 17/12"], ["s2_20261213|ir_20261213", "13/12: color → infrarrojo"], ["s2_20261208|s2_20261213", "8/12 → 13/12 (oeste)"], ["s2_20260502|s2_20261113", "2/5 → 13/11 (Sentinel-2)"], ["s2_20261108|s2_20261113", "8/11 → 13/11 (Sentinel-2)"], ["wb2014|wb2025", "Barreal 2014 → 2025 (alta resolución)"], ["wb2020|s2_20261113", "Barreal 2020 → 13/11/2026"]]
       .map(([k, t]) => `<button class="boton${E.cort === k ? " activa" : ""}" data-cort="${k}">${t}</button>`).join("")}<button class="boton" data-cort="">Sin cortina</button></div>
     <h3>Cuánto se acercó el agua (satélite)</h3><table><tr><th>Lugar</th>${obsF.map(f => `<th class="n">${fCorta(f)}</th>`).join("")}</tr>${Object.keys(OBS_NOMBRE).map(id => `<tr><td>${OBS_NOMBRE[id]}</td>${obsF.map(f => { const v = (s.observaciones[f].find(x => x[0] === id) || [])[1]; return `<td class="n">${typeof v === "number" ? (v === 0 ? "agua" : fmt(v, 0) + " m") : (v || "–")}</td>`; }).join("")}</tr>`).join("")}</table>
     <h3>Cuánto creció el agua por tramo (2/5 → 13/11)</h3><div class="barras">${s.tramos_antes_despues.map(t => `<div class="bfila"><span>${t.tramo.replace(" (camino a El Pachón)", "")}</span><span class="bcaja"><span class="b" style="width:${100 * t.despues_km2 / 4}%;background:#00c8ff"></span></span><span class="v">${fmt(t.despues_km2, 2)}</span></div>`).join("")}</div>
@@ -333,7 +339,7 @@ function hojaSatelite() {
     } });
   $("#ver-focos").onchange = ev => { E.focos = ev.target.checked; render(); };
 }
-const T_CORT = { s2_20261208: "Sentinel-2 · 8/12/2026 (pico)", s2_20261215: "Sentinel-2 · 15/12/2026", s2_20261217: "Sentinel-2 · 17/12/2026", s2_20261213: "Sentinel-2 · 13/12/2026", s2_20260502: "Sentinel-2 · 2/5/2026", s2_20261108: "Sentinel-2 · 8/11/2026", s2_20261113: "Sentinel-2 · 13/11/2026", wb2014: "Alta resolución · 8/1/2014", wb2020: "Alta resolución · 22/9/2020", wb2025: "Alta resolución · 15/10/2025" };
+const T_CORT = { ir_20261213: "Sentinel-2 · 13/12/2026 · infrarrojo (agua en azul)", ir_20261217: "Sentinel-2 · 17/12/2026 · infrarrojo (agua en azul)", s2_20261208: "Sentinel-2 · 8/12/2026 (pico)", s2_20261215: "Sentinel-2 · 15/12/2026", s2_20261217: "Sentinel-2 · 17/12/2026", s2_20261213: "Sentinel-2 · 13/12/2026", s2_20260502: "Sentinel-2 · 2/5/2026", s2_20261108: "Sentinel-2 · 8/11/2026", s2_20261113: "Sentinel-2 · 13/11/2026", wb2014: "Alta resolución · 8/1/2014", wb2020: "Alta resolución · 22/9/2020", wb2025: "Alta resolución · 15/10/2025" };
 
 // qué parte del fondo del valle, junto al camino a Los Azules, ve cada imagen (7_camino_azules_sat.py)
 function hojaCaminoAzules() {

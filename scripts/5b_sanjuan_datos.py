@@ -113,12 +113,32 @@ for q in Q:
     if False: guardar("sj_edificios_%s.geojson" % q, [{"type": "Feature", "properties": dict(lugar=e.get("lugar"), con_agua=e["con_agua"], h=e["h"], dist_m=e["dist_m"]),
                                               "geometry": {"type": "Point", "coordinates": [round(v_, 6) for v_ in a_ll(e["x"], e["y"])]}} for e in edif if e["con_agua"]])
 
+# ------------------------------------------------------------------ radar Sentinel-1 (SAT\s1_sj.py + s1_perfil.py): ve a través de las nubes
+S1 = json.load(open(os.path.join(SJ, "SAT", "s1_perfil.json"), encoding="utf-8"))
+RAD = []
+for f, hora in (("20261220", "6:54"),):
+    c = S1[f]["cauce"]; feats = []
+    for k, v in c.items():
+        k = int(k)
+        if v["senal"] == "no" or k < 7: continue
+        i0, i1 = np.searchsorted(PP, k * 1000), np.searchsorted(PP, (k + 1) * 1000)
+        feats.append(gj_ll(LineString(list(zip(EE[i0:i1 + 1], NN[i0:i1 + 1]))), {"km": k, "senal": v["senal"]}, 10))
+    guardar("sj_radar_%s.geojson" % f, feats)
+    fuerte = [int(k) for k, v in c.items() if v["senal"] == "fuerte" and int(k) >= 7]
+    # continuo: desde el primer tramo de 3 km seguidos con señal fuerte, mientras cada ventana de 4 km tenga al menos 2 km con señal fuerte
+    ini = next(k for k in range(7, 60) if {k, k + 1, k + 2} <= set(fuerte)); cont = ini
+    for k in range(ini, 60):
+        if k in fuerte: cont = k + 1
+        if sum(x in fuerte for x in range(k, k + 4)) < 2: break
+    RAD.append(dict(fecha=f, hora=hora, continuo_km=cont, sueltas_km=[int(k) for k, v in c.items() if v["senal"] != "no" and int(k) > cont],
+                    valida_1712_km=S1["20261217"]["frente_cauce_km"]))
+
 # ------------------------------------------------------------------ satélite y calibración
 CS = json.load(open(os.path.join(IB, "cal_sat.json"), encoding="utf-8"))
 QR = {"20261105": "sin agua al río", "20261127": "15 m³/s", "20261205": "25 m³/s", "20261215": "≈ 36 a 57 m³/s", "20261217": "≈ 57 m³/s"}   # desde el 9/12: CAMMESA menos canales
 def agua_km2(f):
     with rasterio.open(os.path.join(SJ, "SAT", "S2", "agua_%s.tif" % f)) as s: W = s.read(1) == 1; return W.sum() * 100 / 1e6
-SAT = dict(fechas=[dict(fecha=f, q_rio=QR[f], frente_km=CS["fechas"].get(f, {}).get("frente_sat_km"), agua_km2=round(CS["fechas"][f]["agua_sat_km2"] if f in CS["fechas"] else 0, 2)) for f in FECHAS],
+SAT = dict(radar=RAD, fechas=[dict(fecha=f, q_rio=QR[f], frente_km=CS["fechas"].get(f, {}).get("frente_sat_km"), agua_km2=round(CS["fechas"][f]["agua_sat_km2"] if f in CS["fechas"] else 0, 2)) for f in FECHAS],
            cortinas=[["20261105", "20261127"], ["20261127", "20261217"], ["20261215", "20261217"], ["20261105", "20261217"]],
            texto="El 5/11 el cauce aguas abajo de Ignacio de la Roza estaba seco. El 27/11, con 15 m³/s, el satélite ve el agua hasta el km 15. "
                  "El 5/12, hasta el km 15,5: el brazo es angosto y con la detección anterior (umbral fijo) se cortaba en el km 10,5. "

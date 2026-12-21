@@ -18,21 +18,25 @@ const claseH = h => CLS.findIndex(c => h <= c[0]);
 const mapa = L.map("mapa", { zoomControl: true, preferCanvas: true, minZoom: 8, maxZoom: 18 });
 const esri = L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",
   { maxZoom: 19, attribution: "Imagen: Esri, Maxar, Earthstar Geographics" }).addTo(mapa);
+// versión del visor (el ?v= del script): va en la URL de las teselas para que el navegador no mezcle teselas guardadas de una versión anterior
+const VER = ((document.currentScript && document.currentScript.src.match(/[?&]v=(\d+)/)) || [])[1] || "0";
 const osm = L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 19, attribution: "© OpenStreetMap" });
 const nombres = L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}",
   { maxZoom: 19, pane: "overlayPane", opacity: .85 });
 mapa.createPane("s2fondo"); mapa.getPane("s2fondo").style.zIndex = 250;
-const s2_1512 = L.tileLayer("teselas/sj_color_20261215/{z}/{x}/{y}.png", { minNativeZoom: 9, maxNativeZoom: 14, maxZoom: 18, pane: "s2fondo",
+const s2_1512 = L.tileLayer("teselas/sj_color_20261215/{z}/{x}/{y}.png?v=" + VER, { minNativeZoom: 9, maxNativeZoom: 14, maxZoom: 18, pane: "s2fondo",
   errorTileUrl: "data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" });
 mapa.attributionControl.addAttribution("Modelación © DAMS S.R.L. · Sentinel-2: Copernicus (ESA) · vías y edificios © OpenStreetMap");
 L.control.scale({ imperial: false }).addTo(mapa);
 ["raster", "izq", "der", "vector", "puntos"].forEach((p, k) => { mapa.createPane(p); mapa.getPane(p).style.zIndex = 380 + k * 10; });
 const R_PUNTOS = L.svg({ pane: "puntos" });   // en SVG: un lienzo encima de otro tapa los clics del de abajo
-const teselas = (capa, o = {}) => L.tileLayer(`teselas/${capa}/{z}/{x}/{y}.png`, Object.assign({ minNativeZoom: 9, maxNativeZoom: 14, maxZoom: 18, pane: "raster", opacity: .85,
+const teselas = (capa, o = {}) => L.tileLayer(`teselas/${capa}/{z}/{x}/{y}.png?v=${VER}`, Object.assign({ minNativeZoom: 9, maxNativeZoom: 14, maxZoom: 18, pane: "raster", opacity: .85,
   errorTileUrl: "data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" }, o));
 const G = { raster: null, modelo: L.layerGroup().addTo(mapa), vias: L.layerGroup().addTo(mapa), sat: L.layerGroup().addTo(mapa), ref: L.layerGroup().addTo(mapa), hitos: L.layerGroup().addTo(mapa), izq: null, der: null };
 L.control.layers({ "Imagen satelital (Esri)": esri, "Mapa (OpenStreetMap)": osm },
-  { "Modelación": G.modelo, "Agua observada (Sentinel-2)": G.sat, "Puntos de referencia": G.hitos, "Sentinel-2 del 15/12/2026": s2_1512, "Nombres de lugares": nombres }, { position: "topright" }).addTo(mapa);
+  { "Modelación": G.modelo, "Agua observada (Sentinel-2)": G.sat, "Puntos de referencia": G.hitos, "Sentinel-2 del 15/12/2026": s2_1512,
+    "Sentinel-2 infrarrojo 17/12 (agua en azul)": L.tileLayer("teselas/sj_s2_20261217/{z}/{x}/{y}.png?v=" + VER, { minNativeZoom: 9, maxNativeZoom: 14, maxZoom: 18, pane: "s2fondo",
+      errorTileUrl: "data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" }), "Nombres de lugares": nombres }, { position: "topright" }).addTo(mapa);
 function ponerRaster(capas, opac) {
   G.modelo.clearLayers();
   const c = (Array.isArray(capas) ? capas : [capas]).filter(Boolean);
@@ -72,6 +76,16 @@ async function aguaSat(fecha, estilo) {
   const gj = await traer(`datos/sj_agua_${fecha}.geojson`);
   const st = Object.assign({ color: "#00e5ff", weight: 1.2, fillColor: "#00c8ff", fillOpacity: .35 }, estilo || {});
   L.geoJSON(gj, { pane: "vector", interactive: false, style: f => f.properties.hilo ? { color: st.color, weight: 2, opacity: .95, dashArray: "3 5", lineCap: "round" } : st }).addTo(G.sat);
+}
+// radar Sentinel-1: tramos de 1 km del cauce con señal de agua (fuerte / débil), sobre la imagen Sentinel-2 del 17/12 en falso color
+async function radar(fecha) {
+  G.sat.clearLayers(); await aguaSat("20261217", { fillOpacity: 0, color: "#00e5ff", weight: 1, opacity: .7 });
+  const gj = await traer(`datos/sj_radar_${fecha}.geojson`);
+  L.geoJSON(gj, { pane: "vector", interactive: false, style: f => f.properties.senal === "fuerte" ? { color: "#ff9f1c", weight: 7, opacity: .9, lineCap: "butt" }
+    : { color: "#ff9f1c", weight: 5, opacity: .85, dashArray: "6 6", lineCap: "butt" } }).addTo(G.sat);
+  leyenda([`<h4>Radar Sentinel-1 · ${fCorta(fecha)}</h4><div class="it"><span class="sw" style="height:0;border-top:5px solid #ff9f1c;background:none"></span>Cauce con agua (señal fuerte, por km)</div>
+    <div class="it"><span class="sw" style="height:0;border-top:4px dashed #ff9f1c;background:none"></span>Señal débil: probable punta del frente</div>
+    <div class="it"><span class="sw" style="border:1.5px solid #00e5ff"></span>Agua vista por Sentinel-2 el 17/12 (fondo: esa imagen en falso color)</div>`]);
 }
 const fSat = f => (E.R.satelite.fechas.find(x => x.fecha === f) || {});
 const L_HILO = c => `<div class="it"><span class="sw" style="height:0;border-top:2px dashed ${c};background:none"></span>Hilo de agua más angosto que el píxel (10 m), inferido entre manchas</div>`;
@@ -183,12 +197,16 @@ function hojaSatelite() {
   let h = `<p>Sentinel-2 (10 m) en falso color: el agua se ve azul oscura o negra, la vegetación verde y la grava rosada. En celeste, el agua detectada (MNDWI). Elegí una fecha o una comparación con cortina.</p>
     <div class="botones">${S.fechas.map(f => `<button class="boton${E.fecha === f.fecha && !E.cort ? " activa" : ""}" data-f="${f.fecha}">${fCorta(f.fecha)}<small>${f.q_rio}</small></button>`).join("")}</div>
     <h3>Antes y después</h3><div class="botones">${S.cortinas.map(([a, b]) => `<button class="boton${E.cort === a + "|" + b ? " activa" : ""}" data-c="${a}|${b}">${fCorta(a)} → ${fCorta(b)}</button>`).join("")}</div>
-    <h3>Hasta dónde llegó el agua</h3><table><tr><th>Fecha</th><th>Al río</th><th class="n">Frente</th><th class="n">Agua vista</th></tr>${S.fechas.map(f => `<tr${E.fecha === f.fecha ? ' class="sel"' : ""}><td>${fFecha(f.fecha)}</td><td>${f.q_rio}</td><td class="n">${f.frente_km ? "km " + fmt(f.frente_km, 1) : "–"}</td><td class="n">${fmt(f.agua_km2, 2)} km²</td></tr>`).join("")}</table>
+    ${(S.radar || []).map(r => `<h3>Radar Sentinel-1 · ${fFecha(r.fecha)}, ${r.hora}</h3><div class="botones"><button class="boton${E.fecha === "r" + r.fecha ? " activa" : ""}" data-r="${r.fecha}">Ver en el mapa</button></div>
+      <p>Del 18 al 20/12 estuvo nublado y Sentinel-2 no vio el río. El radar de Sentinel-1 atraviesa las nubes: el 20/12 a las ${r.hora} ve agua <b>continua hasta el km ${r.continuo_km}</b>, pasando el puente de calle Rodríguez (km 27,9)${r.sueltas_km.length ? `, y señales sueltas en el km ${r.sueltas_km.join(", ")}, que pueden ser la punta del frente` : ""}.</p>
+      <p class="nota">El agua del río, poco profunda y rápida, no se ve oscura en el radar como un lago, pero sí más oscura que el mismo lecho seco: comparamos cada km del cauce con una imagen de la misma órbita del 2/11, con el río seco. Probado con el 17/12: el radar de las 20:11 pone el frente en el km ${r.valida_1712_km} y Sentinel-2 de las 11:41, en el km 20.</p>`).join("")}
+    <h3>Hasta dónde llegó el agua</h3><table><tr><th>Fecha</th><th>Al río</th><th class="n">Frente</th><th class="n">Agua vista</th></tr>${S.fechas.map(f => `<tr${E.fecha === f.fecha ? ' class="sel"' : ""}><td>${fFecha(f.fecha)}</td><td>${f.q_rio}</td><td class="n">${f.frente_km ? "km " + fmt(f.frente_km, 1) : "–"}</td><td class="n">${fmt(f.agua_km2, 2)} km²</td></tr>`).join("")}${(S.radar || []).map(r => `<tr${E.fecha === "r" + r.fecha ? ' class="sel"' : ""}><td>${fFecha(r.fecha)} (radar)</td><td>más de 100 m³/s</td><td class="n">km ${r.continuo_km}</td><td class="n">–</td></tr>`).join("")}</table>
     <p>${S.texto}</p>
     <h3>Cronología de las erogaciones</h3><table>${R.erogaciones.map(x => `<tr><td>${x[0]}</td><td>${x[1]}</td></tr>`).join("")}</table>
     <p class="nota">${R.fuentes}</p>`;
   $("#tab-satelite").innerHTML = h;
   $("#tab-satelite").querySelectorAll("[data-f]").forEach(b => b.onclick = () => { E.fecha = b.dataset.f; E.cort = null; render(); irFrente(); });
+  $("#tab-satelite").querySelectorAll("[data-r]").forEach(b => b.onclick = () => { E.fecha = "r" + b.dataset.r; E.cort = null; render(); irFrente(); });
   $("#tab-satelite").querySelectorAll("[data-c]").forEach(b => b.onclick = () => { E.cort = b.dataset.c; E.fecha = b.dataset.c.split("|")[1]; render(); irFrente(); });
 }
 function irFrente() { const b = E.R.bbox_frente; mapa.flyToBounds([[b[0], b[1]], [b[2], b[3]]], { duration: 1, padding: [10, 10] }); }
@@ -226,8 +244,11 @@ async function render() {
   } else if (t === "satelite") {
     hojaSatelite();
     if (E.cort) { const [a, b] = E.cort.split("|"); ponerRaster(null); ponerCortina(teselas("sj_s2_" + a, { pane: "izq", opacity: 1 }), teselas("sj_s2_" + b, { pane: "der", opacity: 1 }), T_CORT(a), T_CORT(b)); }
-    else { ponerCortina(null); ponerRaster("sj_s2_" + E.fecha, 1); }
-    aguaSat(E.fecha, E.cort ? { fillOpacity: 0, color: "#00e5ff", weight: 1.3 } : null); leyenda([L_SAT(E.fecha)]);
+    if (E.fecha.startsWith("r") && !E.cort) { ponerCortina(null); ponerRaster("sj_s2_20261217", 1); radar(E.fecha.slice(1)); }
+    else {
+      if (!E.cort) { ponerCortina(null); ponerRaster("sj_s2_" + E.fecha, 1); }
+      aguaSat(E.fecha, E.cort ? { fillOpacity: 0, color: "#00e5ff", weight: 1.3 } : null); leyenda([L_SAT(E.fecha)]);
+    }
   } else if (t === "calibracion") {
     hojaCalibracion(); ponerRaster(E.R.calibracion.capa, .95); aguaSat(E.R.sat_impacto, { fillOpacity: 0, color: "#ff2d55", weight: 1.5 });
     leyenda([L_PROF, `<h4>Modelo calibrado al ${fCorta(E.R.calibracion.elegida.fecha)}</h4><div class="it"><span class="sw" style="border:1.5px solid #ff2d55"></span>Agua vista por Sentinel-2 el ${fCorta(E.R.calibracion.elegida.fecha)}</div>`]);
