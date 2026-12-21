@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/estilo.css?v=12">
+<link rel="stylesheet" href="css/estilo.css?v=13">
 <style>.marco { flex: 1; border: 0; width: 100%; min-height: 0; display: block; }</style>
 </head>
 <body>
@@ -26,8 +26,8 @@
 <iframe class="marco" id="marco" title="Visor del deshielo 2026"></iframe>
 <script>
 const ZONAS = {
-  patos: { src: "patos.html?v=12", sub: "Calingasta, de Sombreros a La Junta y el camino a Los Azules · modelación hidráulica 2D (Iber y HEC-RAS) calibrada con imágenes Sentinel-2" },
-  sanjuan: { src: "sanjuan.html?v=12", sub: "De Ullum a Encón · modelación hidráulica 2D (Iber y HEC-RAS) calibrada con imágenes Sentinel-2" }
+  patos: { src: "patos.html?v=13", sub: "Calingasta, de Sombreros a La Junta y el camino a Los Azules · modelación hidráulica 2D (Iber y HEC-RAS) calibrada con imágenes Sentinel-2" },
+  sanjuan: { src: "sanjuan.html?v=13", sub: "De Ullum a Encón · modelación hidráulica 2D (Iber y HEC-RAS) calibrada con imágenes Sentinel-2" }
 };
 function mostrar() {
   const z = ZONAS[location.hash.slice(1)] ? location.hash.slice(1) : "patos", marco = document.getElementById("marco");

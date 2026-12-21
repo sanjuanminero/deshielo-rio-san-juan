@@ -51,10 +51,14 @@ def s2_color(fecha):
     a0, b0 = max(di, 0), max(dj, 0); a1, b1 = min(di + dc.shape[0], V.shape[0]), min(dj + dc.shape[1], V.shape[1])
     V[a0:a1, b0:b1] |= dc[a0 - di:a1 - di, b0 - dj:b1 - dj]
     lejos = ndi.distance_transform_edt(~V) > 100                              # celdas de 10 m: 1 km
-    with rasterio.open(os.path.join(B, "SATELITE", "QGIS_SAT", "sentinel2_%s_color.tif" % fecha)) as s:
-        i0 = int(round((6551010 - s.bounds.top) / 10)); j0 = int(round((s.bounds.left - 2370345) / 10))
-        m = ~lejos[i0:i0 + s.height, j0:j0 + s.width]
-        A = s.read(); A[:, ~m] = 0; prof = s.profile
+    # color natural desde la escena completa (el color de sat_exportar.py viene recortado al valle de Los Patos y deja afuera el río Calingasta)
+    with rasterio.open(os.path.join(B, "SATELITE", "S2", "s2_%s.tif" % fecha)) as s:
+        ii = np.nonzero((~lejos).any(1))[0]; jj = np.nonzero((~lejos).any(0))[0]
+        win = rasterio.windows.Window(jj[0], ii[0], jj[-1] + 1 - jj[0], ii[-1] + 1 - ii[0])
+        R = s.read((3, 2, 1), window=win).astype(np.float32) * 1e-4; Tw = s.window_transform(win)
+    A = (np.clip(R / 0.32, 0, 1) ** 0.85 * 254 + 1).astype(np.uint8); A[:, R[0] <= 0] = 0
+    A[:, lejos[ii[0]:ii[-1] + 1, jj[0]:jj[-1] + 1]] = 0; del R
+    prof = dict(driver="GTiff", width=A.shape[2], height=A.shape[1], count=3, dtype="uint8", crs="EPSG:5344", transform=Tw, nodata=0, tiled=True)
     tmp = os.path.join(OUT, "_s2_%s_rec.tif" % fecha)
     with rasterio.open(tmp, "w", **dict(prof, compress="deflate")) as d: d.write(A)
     def fn(a):

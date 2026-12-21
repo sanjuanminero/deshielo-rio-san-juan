@@ -1,7 +1,7 @@
 /* Histograma de los últimos 20 días en los aforos (datos/caudales.json, que arma scripts/6_caudales.py) */
 "use strict";
 let AFOROS = null;
-const cargarAforos = () => fetch("datos/caudales.json?v=12").then(r => r.json()).then(j => { AFOROS = j; }).catch(() => {});
+const cargarAforos = () => fetch("datos/caudales.json?v=13").then(r => r.json()).then(j => { AFOROS = j; }).catch(() => {});
 const esAforo = nom => !!(AFOROS && AFOROS.aforos[nom]);
 function graficoAforo(nom) {
   if (!esAforo(nom)) return "";
