@@ -1,1 +1,0 @@
-{"type":"FeatureCollection","features":[{"type":"Feature","properties":{"via":"Avenida Costanera Almirante Brown","lugar":"Villa Pueyrredón","m_agua":20,"h_max":0.35,"peligro":2,"pk":7.5,"h":0.35},"geometry":{"type":"LineString","coordinates":[[-68.605847,-31.500518],[-68.605663,-31.50043],[-68.605479,-31.500342]]}}]}

@@ -3,39 +3,75 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Deshielo 2026 · Río San Juan</title>
-<meta name="description" content="Modelación hidráulica del deshielo de noviembre y diciembre de 2026 en la cuenca del río San Juan: de la cordillera en Calingasta y del valle, de Ullum a Encón, con escenarios de caudal, impacto en caminos y pueblos y calibración con imágenes Sentinel-2.">
+<title>Río San Juan · Visor satelital</title>
+<meta name="description" content="Imágenes satelitales y agua observada del río San Juan, desde el Castaño, el Blanco y Los Patos hasta Encón: últimas pasadas de Sentinel-2 y Sentinel-1, comparación antes y después y superficie de agua en el tiempo.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/estilo.css?v=14">
-<style>.marco { flex: 1; border: 0; width: 100%; min-height: 0; display: block; }</style>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<link rel="stylesheet" href="css/estilo.css?v=15">
 </head>
 <body>
 <header class="barra">
   <div class="marca">DAMS</div>
   <div class="titulo">
-    <h1>Deshielo 2026 · Río San Juan</h1>
-    <p id="subtitulo"></p>
+    <h1>Río San Juan · Visor satelital</h1>
+    <p>Del Castaño y Los Patos a Encón · agua observada por satélite</p>
   </div>
-  <nav class="sistemas" aria-label="Río">
-    <a href="#patos" data-zona="patos">Calingasta · cordillera</a>
-    <a href="#sanjuan" data-zona="sanjuan">Ullum → Encón · valle</a>
-  </nav>
+  <label class="ir-a"><span>Ir a</span><select id="ir-a"></select></label>
 </header>
-<iframe class="marco" id="marco" title="Visor del deshielo 2026"></iframe>
-<script>
-const ZONAS = {
-  patos: { src: "patos.html?v=14", sub: "Calingasta, de Sombreros a La Junta y el camino a Los Azules · modelación hidráulica 2D (Iber y HEC-RAS) calibrada con imágenes Sentinel-2" },
-  sanjuan: { src: "sanjuan.html?v=14", sub: "De Ullum a Encón · modelación hidráulica 2D (Iber y HEC-RAS) calibrada con imágenes Sentinel-2" }
-};
-function mostrar() {
-  const z = ZONAS[location.hash.slice(1)] ? location.hash.slice(1) : "patos", marco = document.getElementById("marco");
-  if (!marco.src.endsWith(ZONAS[z].src)) marco.src = ZONAS[z].src;
-  document.getElementById("subtitulo").textContent = ZONAS[z].sub;
-  document.querySelectorAll(".sistemas a").forEach(a => a.classList.toggle("activa", a.dataset.zona === z));
-}
-addEventListener("hashchange", mostrar); mostrar();
-</script>
+<main class="app">
+  <aside class="panel" id="panel">
+    <section class="sec">
+      <h2>Imagen satelital</h2>
+      <div class="seg" id="fuente" role="group" aria-label="Satélite">
+        <button data-v="s2" class="activa">Óptica<small>Sentinel-2</small></button>
+        <button data-v="s1">Radar<small>Sentinel-1 · ve con nubes</small></button>
+      </div>
+      <div class="seg chico" id="modo" role="group" aria-label="Cómo ver la imagen">
+        <button data-v="color" class="activa">Color natural</button>
+        <button data-v="ir">Infrarrojo</button>
+        <button data-v="agua">Resaltar agua</button>
+      </div>
+      <div class="pasadas" id="pasadas" aria-live="polite"><p class="nota">Buscando las últimas imágenes…</p></div>
+      <div class="fila"><label class="nota" for="hasta">Ver imágenes hasta el</label><input type="date" id="hasta"><button class="boton" id="hoy">Últimas</button></div>
+    </section>
+    <section class="sec">
+      <h2>Agua observada</h2>
+      <select id="agua-fecha" class="ancho" aria-label="Fecha del agua observada"></select>
+      <p class="nota" id="agua-nota"></p>
+    </section>
+    <section class="sec">
+      <h2>Antes y después <button class="boton der" id="comp-btn" aria-pressed="false">Comparar</button></h2>
+      <div id="comp" hidden>
+        <div class="dos"><label>Antes<select id="comp-a"></select></label><label>Después<select id="comp-b"></select></label></div>
+        <div class="seg chico" id="comp-modo"><button data-v="cortina" class="activa">Cortina</button><button data-v="cambio">Cambio del agua</button></div>
+        <div id="comp-tabla"></div>
+      </div>
+    </section>
+    <section class="sec">
+      <h2>Superficie de agua en el tiempo</h2>
+      <select id="tramo" class="ancho" aria-label="Tramo del río"></select>
+      <div id="grafico"></div>
+    </section>
+    <details class="sec metodo"><summary>Cómo se detecta el agua y fuentes</summary><div id="metodo"></div></details>
+  </aside>
+  <div class="mapa-caja">
+    <div id="mapa"></div>
+    <div class="cortina" id="cortina" hidden>
+      <div class="cortina-linea"></div>
+      <input type="range" id="cortina-rango" min="0" max="100" step="0.5" value="50" aria-label="Mover la cortina antes/después">
+      <div class="cortina-rotulos"><span id="cortina-izq"></span><span id="cortina-der"></span></div>
+    </div>
+    <div class="estado" id="estado" hidden></div>
+    <div class="leyenda" id="leyenda"></div>
+    <button class="boton-panel" id="boton-panel" aria-label="Mostrar u ocultar el panel">☰</button>
+  </div>
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script src="js/lib/geotiff.js?v=15"></script>
+<script src="js/lib/geojson-vt.js?v=15"></script>
+<script src="js/capas.js?v=15"></script>
+<script src="js/visor.js?v=15"></script>
 </body>
 </html>
