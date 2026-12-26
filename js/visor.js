@@ -127,10 +127,12 @@ $("#leyenda").addEventListener("click", () => $("#leyenda").classList.toggle("mi
 
 /* ---------------------------------------------------------------- agua, comparación y gráfico */
 const nomT = k => (E.I.tramos.find(t => t[0] === k) || [])[1];
+/* aclaraciones por fecha (indice.json): lo que la imagen sola no explica */
+const aclara = f => { const q = (E.I.notas || {})[f]; return q && q[0].includes(E.tramo) ? " " + q[1] : ""; };
 function notaAgua() {
-  const n = $("#agua-nota"); if (E.comp) { n.textContent = "Se muestran las dos fechas elegidas abajo."; return; } if (esRadar()) { n.textContent = RAD[E.img.f] ? `Radar del ${fLarga(E.img.f)}: señal de agua hasta el km ${Math.max(...RAD[E.img.f].features.map(f => f.properties.km))} desde Ullum.` : "Esta imagen de radar no tiene el agua detectada."; return; } if (E.agua === "no") { n.textContent = ""; return; }
-  const sin = E.img && !E.I.fechas[E.img.f] ? `La imagen del ${fCorta(E.img.f)} no tiene el agua detectada: el celeste es de otra fecha. ` : ""; if (E.agua === "reciente") { const u = D.a && D.a.usa[E.tramo], l = u && Object.entries(u).sort((a, b) => b[1] - a[1]); n.textContent = sin + (l && l.length ? `${nomT(E.tramo)}: ${l.slice(0, 3).map(([f, p]) => `${fCorta(f)} (${Math.round(p * 100)} %)`).join(", ")}` : ""); return; }
-  const s = E.I.fechas[E.agua][E.tramo]; n.textContent = !s || s[1] < .05 ? `${nomT(E.tramo)}: no se ve en esta fecha.` : `${nomT(E.tramo)}: ${fmt(s[0], 2)} km² de agua` + (s[1] < .9 ? `, con el ${Math.round(s[1] * 100)} % del cauce a la vista.` : ".");
+  const n = $("#agua-nota"); if (E.comp) { n.textContent = "Se muestran las dos fechas elegidas abajo." + (aclara(E.b) || aclara(E.a)); return; } if (esRadar()) { n.textContent = RAD[E.img.f] ? `Radar del ${fLarga(E.img.f)}: señal de agua hasta el km ${Math.max(...RAD[E.img.f].features.map(f => f.properties.km))} desde Ullum.` : "Esta imagen de radar no tiene el agua detectada."; return; } if (E.agua === "no") { n.textContent = ""; return; }
+  const sin = E.img && !E.I.fechas[E.img.f] ? `La imagen del ${fCorta(E.img.f)} no tiene el agua detectada: el celeste es de otra fecha. ` : ""; if (E.agua === "reciente") { const u = D.a && D.a.usa[E.tramo], l = u && Object.entries(u).sort((a, b) => b[1] - a[1]); n.textContent = sin + (l && l.length ? `${nomT(E.tramo)}: ${l.slice(0, 3).map(([f, p]) => `${fCorta(f)} (${Math.round(p * 100)} %)`).join(", ")}.${aclara(l[0][0])}` : ""); return; }
+  const s = E.I.fechas[E.agua][E.tramo]; n.textContent = !s || s[1] < .05 ? `${nomT(E.tramo)}: no se ve en esta fecha.` : `${nomT(E.tramo)}: ${fmt(s[0], 2)} km² de agua` + (s[1] < .9 ? `, con el ${Math.round(s[1] * 100)} % del cauce a la vista.` : ".") + aclara(E.agua);
 }
 function tramosEnVista() { const b = mapa.getBounds(); return E.I.tramos.filter(t => { const q = t[2]; return q && !(q[0] > b.getEast() || q[2] < b.getWest() || q[1] > b.getNorth() || q[3] < b.getSouth()); }).map(t => t[0]); }
 /* el tramo del gráfico acompaña a lo que se está mirando */
